@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeathRoll · HTU Hackerspace</title>
+<meta name="claude:search" content="A dark, scroll-driven website for a combat robot team. A 3D drum-spinner robot moves between sections, opens and comes apart, with team photos, a build story, an achievements map and sound effects. Like a fight-night poster crossed with a product launch page.">
+<meta name="description" content="DeathRoll, the drum-spinner combat robot of HTU Hackerspace. Runner-up at RoboFight 2026, Jordan.">
+<meta name="theme-color" content="#0a0a0b">
+<meta property="og:title" content="DeathRoll · HTU Hackerspace">
+<meta property="og:description" content="The drum spinner from Al Hussein Technical University. 2nd place at RoboFight 2026.">
+<meta property="og:image" content="assets/photos/team-main.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0b'/%3E%3Crect x='6' y='9' width='20' height='14' rx='3' fill='%23e10600'/%3E%3Cpath d='M9 9v14M13 9v14M17 9v14M21 9v14' stroke='%230a0a0b' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+
+<!-- ═══════════ intro gate ═══════════ -->
+<div id="gate" role="dialog" aria-modal="true" aria-label="Enter the site">
+  <div class="gate-inner">
+    <p class="kicker">HTU Hackerspace presents</p>
+    <div class="gate-choose">
+      <h1 class="gate-title">Before the fight&hellip;</h1>
+      <p class="gate-sub">This site makes noise: motors, metal and a crowd. Your choice.</p>
+      <div class="gate-btns">
+        <button id="enterSound" class="btn btn-red"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Enter with sound</button>
+        <button id="enterSilent" class="btn btn-ghost">Enter silent</button>
+      </div>
+    </div>
+    <div class="gate-count" hidden aria-live="assertive"></div>
+    <div class="gate-load"><span>Loading the robot</span><div id="loadbar"><i></i></div><span id="loadpct">000</span></div>
+    <button id="skipIntro" class="skip">Skip intro &rsaquo;</button>
+  </div>
+  <div class="hazard hazard-top"></div><div class="hazard hazard-bot"></div>
+</div>
+
+<canvas id="bot" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ═══════════ nav ═══════════ -->
+<header class="nav">
+  <a class="brand" href="#hero" aria-label="DeathRoll, back to top"><span class="brand-mark"></span>DEATHROLL<small>HTU&nbsp;HS</small></a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#who">Who</a><a href="#anatomy">Anatomy</a><a href="#team">Team</a><a href="#story">Story</a><a href="#wins">Wins</a><a href="#memories">Memories</a><a href="#find">Find us</a>
+  </nav>
+  <button id="soundBtn" class="sound" aria-label="Toggle sound"><b class="eq"><i></i><i></i><i></i><i></i></b><span>Sound off</span></button>
+  <div id="progress"><i></i></div>
+</header>
+
+<div id="rpm" aria-hidden="true"><small>Drum</small><b>0000</b><small>rpm</small><span><i></i></span><em>scroll to spin it</em></div>
+
+<main>
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero" data-bot='{"x":0,"y":-0.06,"s":1.02,"rx":0.32,"ry":-0.55,"auto":0.16}'>
+  <div class="hero-bg" aria-hidden="true"><span>DEATH</span><span>ROLL</span></div>
+  <div class="hero-meta">
+    <p class="kicker"><span class="dot"></span>Combat robot &middot; drum spinner</p>
+    <p class="hero-tag">Built by students at <strong>HTU Hackerspace</strong>, Amman.<br>Runner-up at <strong class="y">RoboFight 2026</strong>.</p>
+  </div>
+  <div class="hero-side">
+    <div><small>Class</small><b>Drum spinner</b></div>
+    <div><small>Weapon motor</small><b>70120 &middot; 480 KV</b></div>
+    <div><small>Result</small><b class="r">2nd place</b></div>
+  </div>
+  <a class="scroll-cue" href="#who"><span>Scroll</span><i></i></a>
+</section>
+
+<!-- ═══════════ ROUND 1: WHO ═══════════ -->
+<section id="who" class="split" data-bot='{"x":0.5,"y":0,"s":0.95,"rx":0.15,"ry":0.95,"auto":0.1}'>
+  <div class="col" data-reveal>
+    <p class="round">Round 01 <span>Who we are</span></p>
+    <h2 class="h">We are <em>Team DeathRoll.</em></h2>
+    <p class="lead">A team of engineering students from <strong>Al Hussein Technical University (HTU)</strong> in Amman, Jordan, working out of the HTU Hackerspace.</p>
+    <p>We design, machine, wire and drive our own combat robots. DeathRoll is our drum spinner: an aluminium drum lined with steel teeth, spun by a brushless motor, rolling on two big wheels. Its sister robot is <strong>Shreddiator</strong>.</p>
+    <div class="chips"><span>Design</span><span>Machining</span><span>Electronics</span><span>Driving</span><span>Media</span></div>
+  </div>
+</section>
+
+<!-- ═══════════ cinematic film ═══════════ -->
+<section id="film" data-bot='{"x":0.6,"s":0.6,"o":0,"ry":1.6}' aria-label="Team photos">
+  <div class="stage">
+    <div class="frame"><img src="assets/photos/team-main.jpg" alt="The DeathRoll team in the HTU Hackerspace workshop, pointing at the drum"></div>
+    <div class="frame"><img src="assets/photos/team-trophy.jpg" alt="The team posing with the RoboFight trophy and the drum"></div>
+    <div class="frame"><img src="assets/photos/runner-up-cheques.jpg" alt="The team with the HTU flag and the RoboFight prize cheques"></div>
+    <div class="vignette"></div>
+    <div class="bars"><i></i><i></i></div>
+    <div class="subs">
+      <p class="sub"><small>A HTU Hackerspace production</small>This is the team.</p>
+      <p class="sub"><small>Amman, Jordan</small>One drum. A lot of late nights.</p>
+      <p class="sub"><small>RoboFight 2026 &middot; 3 April</small>And then it paid off.</p>
+    </div>
+    <div class="film-meta"><span class="rec"></span>REC &middot; HTU-HS &middot; 2026</div>
+  </div>
+</section>
+
+<!-- ═══════════ ROUND 2: ANATOMY ═══════════ -->
+<section id="anatomy">
+  <div class="anat-head" data-reveal>
+    <p class="round">Round 02 <span>Anatomy</span></p>
+    <h2 class="h">Piece <em>by piece.</em></h2>
+    <p class="lead">Keep scrolling. The drum opens and every part comes apart, the same parts we machined and wired by hand.</p>
+  </div>
+
+  <article class="step" data-bot='{"x":-0.42,"s":1.05,"rx":0.35,"ry":0.6,"auto":0.08,"spin":0.25}'>
+    <div class="card" data-reveal>
+      <span class="step-n">01 / 04</span>
+      <h3>The drum</h3>
+      <p>An aluminium ring shell, about <b>58&nbsp;cm</b> long, lined with steel tooth bars. The whole body is the weapon: when it spins, anything it touches gets thrown.</p>
+      <ul class="specs"><li><span>Shell</span>Aluminium ring</li><li><span>Teeth</span>Steel bars</li><li><span>Wheels</span>&Oslash;&nbsp;31&nbsp;cm</li></ul>
+      <button class="sfx" data-sfx="rev"><i></i>Hear it spin up</button>
+    </div>
+  </article>
+
+  <article class="step" data-bot='{"x":-0.42,"s":1.18,"rx":0.6,"ry":0.25,"cover":1,"auto":0.05}'>
+    <div class="card" data-reveal>
+      <span class="step-n">02 / 04</span>
+      <h3>Open the cover</h3>
+      <p>Inside the drum sits the weapon motor, a <b>70120 brushless, 480&nbsp;KV</b>, powered by <b>two 6S LiPo packs</b> through a brushless ESC. The packs ride in a blue 3D-printed holder.</p>
+      <figure class="ph" data-full="assets/photos/internals-1.jpg" data-cap="The inside: the blue 3D-printed battery holder and the weapon motor."><img src="assets/photos/internals-1.jpg" alt="Inside DeathRoll: blue battery holder, motor and wiring" loading="lazy"><figcaption>The real thing, on the bench</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="step" data-bot='{"x":-0.4,"s":0.86,"rx":0.4,"ry":0.8,"cover":1,"exp":1,"auto":0.1}'>
+    <div class="card" data-reveal>
+      <span class="step-n">03 / 04</span>
+      <h3>Every piece</h3>
+      <p>Pulled apart, it is a stack of parts we machined and weighed one by one.</p>
+      <div class="parts">
+        <figure data-full="assets/photos/wheel-scale.jpg" data-cap="Aluminium wheel hub on the scale: 1.462 kg."><img src="assets/photos/wheel-scale.jpg" alt="Wheel hub on a scale" loading="lazy"><figcaption>Wheel hub<b>1.462 kg</b></figcaption></figure>
+        <figure data-full="assets/photos/bearing-hub.jpg" data-cap="Bearing hub plate, machined in aluminium."><img src="assets/photos/bearing-hub.jpg" alt="Bearing hub plate" loading="lazy"><figcaption>Bearing hub<b>Aluminium</b></figcaption></figure>
+        <figure data-full="assets/photos/tooth-bar.jpg" data-cap="One of the steel tooth bars."><img src="assets/photos/tooth-bar.jpg" alt="Steel tooth bar" loading="lazy"><figcaption>Tooth bar<b>Steel</b></figcaption></figure>
+        <figure data-full="assets/photos/circlip.jpg" data-cap="A circlip: the small ring that holds the bearings in place."><img src="assets/photos/circlip.jpg" alt="Circlip in a hand" loading="lazy"><figcaption>Circlip<b>Holds it all</b></figcaption></figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="step" data-bot='{"x":-0.42,"s":1.1,"rx":0.75,"ry":-0.3,"cover":1,"exp":0.35,"auto":0.05}'>
+    <div class="card" data-reveal>
+      <span class="step-n">04 / 04</span>
+      <h3>Brain &amp; power</h3>
+      <p>The drive side runs on its own <b>4S LiPo</b> through a <b>dual H-bridge</b> motor controller. Commands come in on a <b>RadioMaster ER6</b> receiver, and an <b>XT90-S</b> loop key arms the whole robot.</p>
+      <ul class="specs"><li><span>Weapon</span>2 &times; 6S LiPo</li><li><span>Drive</span>4S LiPo</li><li><span>Receiver</span>RadioMaster ER6</li><li><span>Arming</span>XT90-S loop key</li></ul>
+      <button class="sfx" data-sfx="zap"><i></i>Arm it</button>
+    </div>
+  </article>
+</section>
+
+<!-- ═══════════ ROUND 3: TEAM ═══════════ -->
+<section id="team">
+  <div class="team-head" data-bot='{"x":0.46,"y":0.05,"s":0.8,"rx":0.2,"ry":-0.2,"spin":0.35,"auto":0.2}'>
+    <div class="col" data-reveal>
+      <p class="round">Round 03 <span>The team</span></p>
+      <h2 class="h">The people <em>behind the drum.</em></h2>
+      <p class="lead">Every robot has a crew. Here is ours.</p>
+    </div>
+  </div>
+  <div class="roster" data-bot='{"x":0.7,"y":0.2,"s":0.5,"o":0,"ry":0.4}'>
+    <article class="card fighter lead-card" data-reveal>
+      <span class="corner">Supervisor</span>
+      <div class="mono">AY</div>
+      <div><h3>Abedalrahman Ameen Yousef</h3><p class="role">Team supervisor</p></div>
+    </article>
+    <div class="sector" data-reveal><h4><i class="ico-mech"></i>Mechanical sector</h4>
+      <article class="card fighter"><div class="mono">OM</div><div><h3>Omar Musa</h3><p class="role">Mechanical</p></div></article>
+      <article class="card fighter"><div class="mono">YK</div><div><h3>Yousef Khreem</h3><p class="role">Mechanical</p></div></article>
+    </div>
+    <div class="sector" data-reveal><h4><i class="ico-elec"></i>Electrical sector</h4>
+      <article class="card fighter"><div class="mono">M</div><div><h3>Mohammad</h3><p class="role">Electrical</p></div></article>
+    </div>
+    <div class="sector" data-reveal><h4><i class="ico-media"></i>PR &amp; media</h4>
+      <article class="card fighter"><div class="mono">L</div><div><h3>Lina</h3><p class="role">Public relations</p></div></article>
+      <article class="card fighter"><div class="mono">LS</div><div><h3>Leen Shannak</h3><p class="role">Marketing &amp; video editing</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ROUND 4: STORY ═══════════ -->
+<section id="story">
+  <div class="story-head" data-reveal data-bot='{"x":-0.7,"s":0.5,"o":0,"ry":1.2}'>
+    <p class="round">Round 04 <span>Our story</span></p>
+    <h2 class="h">Our route <em>so far.</em></h2>
+    <p class="lead">From a CAD file to the cage. Every stop has a sound: press it.</p>
+  </div>
+  <div class="route">
+    <div class="line"><i></i></div>
+
+    <article class="stop" data-reveal>
+      <div class="stop-n">01</div>
+      <div class="stop-body">
+        <p class="stop-phase">Design</p><h3>It started as a CAD file</h3>
+        <p>The ring shell, the hubs and the teeth were all drawn in Autodesk Inventor before a single piece of metal was cut.</p>
+        <p class="pin"><i></i>HTU Hackerspace, Amman</p>
+        <button class="sfx" data-sfx="keys"><i></i>Sound</button>
+      </div>
+      <div class="stop-photos"><figure class="stop-photo" data-full="assets/photos/cad-inventor.jpg" data-cap="The ring shell, designed in Autodesk Inventor."><img src="assets/photos/cad-inventor.jpg" alt="Inventor CAD model of the drum shell" loading="lazy"></figure></div>
+    </article>
+
+    <article class="stop" data-reveal>
+      <div class="stop-n">02</div>
+      <div class="stop-body">
+        <p class="stop-phase">Machining</p><h3>Metal, cut to size</h3>
+        <p>Aluminium hubs, bearing plates and steel tooth bars. Then everything goes on the scale, because weight is everything in a combat robot.</p>
+        <p class="pin"><i></i>HTU Hackerspace, Amman</p>
+        <button class="sfx" data-sfx="grind"><i></i>Sound</button>
+      </div>
+      <div class="stop-photos">
+        <figure class="stop-photo" data-full="assets/photos/wheel-scale.jpg" data-cap="Aluminium wheel hub on the scale: 1.462 kg."><img src="assets/photos/wheel-scale.jpg" alt="Wheel hub on a scale" loading="lazy"></figure>
+        <figure class="stop-photo" data-full="assets/photos/bearing-hub.jpg" data-cap="Bearing hub plate."><img src="assets/photos/bearing-hub.jpg" alt="Bearing hub plate" loading="lazy"></figure>
+      </div>
+    </article>
+
+    <article class="stop" data-reveal>
+      <div class="stop-n">03</div>
+      <div class="stop-body">
+        <p class="stop-phase">Wiring &amp; tuning</p><h3>Late nights in the lab</h3>
+        <p>Motor, ESC, batteries, receiver. Hours of setting up the weapon motor on a laptop until it behaved.</p>
+        <p class="pin"><i></i>HTU, Amman</p>
+        <button class="sfx" data-sfx="zap"><i></i>Sound</button>
+      </div>
+      <div class="stop-photos"><figure class="stop-photo wide" data-full="assets/photos/lab-late-night.jpg" data-cap="Late night in the lab, tuning the weapon motor."><img src="assets/photos/lab-late-night.jpg" alt="Team members in the lab with a laptop and the robot" loading="lazy"></figure></div>
+    </article>
+
+    <article class="stop" data-reveal>
+      <div class="stop-n">04</div>
+      <div class="stop-body">
+        <p class="stop-phase">Assembly</p><h3>Everything fits inside the drum</h3>
+        <p>Batteries in the blue holder, the motor in the middle, hubs on both ends, circlips to hold it all.</p>
+        <p class="pin"><i></i>HTU Hackerspace, Amman</p>
+        <button class="sfx" data-sfx="open"><i></i>Sound</button>
+      </div>
+      <div class="stop-photos">
+        <figure class="stop-photo" data-full="assets/photos/internals-2.jpg" data-cap="The inside of DeathRoll during assembly."><img src="assets/photos/internals-2.jpg" alt="DeathRoll internals during assembly" loading="lazy"></figure>
+        <figure class="stop-photo" data-full="assets/photos/circlip.jpg" data-cap="A circlip."><img src="assets/photos/circlip.jpg" alt="Circlip" loading="lazy"></figure>
+      </div>
+    </article>
+
+    <article class="stop" data-reveal>
+      <div class="stop-n">05</div>
+      <div class="stop-body">
+        <p class="stop-phase">Testing</p><h3>First drive, first spin</h3>
+        <p>First it drove with no shell at all. Then the drum went on, strapped down to the floor for the first spin-up, and into the test box.</p>
+        <p class="pin"><i></i>HTU, Amman</p>
+        <button class="sfx" data-sfx="rev"><i></i>Sound</button>
+      </div>
+      <div class="stop-photos">
+        <figure class="stop-photo" data-full="assets/photos/first-drive.jpg" data-cap="First drive test, no shell yet."><img src="assets/photos/first-drive.jpg" alt="Robot driving without its shell" loading="lazy"></figure>
+        <figure class="stop-photo" data-full="assets/photos/strap-test.jpg" data-cap="Strapped down for the first spin-up."><img src="assets/photos/strap-test.jpg" alt="Drum strapped down for a spin test" loading="lazy"></figure>
+        <figure class="stop-photo" data-full="assets/photos/test-box.jpg" data-cap="The test box, designed and fabricated by Manara Tech-lab."><img src="assets/photos/test-box.jpg" alt="DeathRoll in the test box" loading="lazy"></figure>
+      </div>
+    </article>
+
+    <article class="stop stop-fight" data-reveal>
+      <div class="stop-n">06</div>
+      <div class="stop-body">
+        <p class="stop-phase">Fight day &middot; 3 April 2026</p><h3>RoboFight 2026</h3>
+        <p>The cage, the crowd, pit repairs between rounds, last checks on the controller. DeathRoll fought its way to second place.</p>
+        <p class="pin"><i></i>Applied Science Private University, Amman</p>
+        <button class="sfx" data-sfx="crowd"><i></i>Sound</button>
+      </div>
+      <div class="stop-photos">
+        <figure class="stop-photo" data-full="assets/photos/arena-cage.jpg" data-cap="DeathRoll in the RoboFight cage."><img src="assets/photos/arena-cage.jpg" alt="DeathRoll in the arena cage" loading="lazy"></figure>
+        <figure class="stop-photo" data-full="assets/photos/arena-pit-repair.jpg" data-cap="Pit repairs between fights."><img src="assets/photos/arena-pit-repair.jpg" alt="Team repairing the robot in the pit" loading="lazy"></figure>
+        <figure class="stop-photo" data-full="assets/photos/controller-briefing.jpg" data-cap="Last checks on the controller."><img src="assets/photos/controller-briefing.jpg" alt="Team members with the controller" loading="lazy"></figure>
+      </div>
+    </article>
+
+    <article class="stop" data-reveal data-bot='{"x":0.5,"s":0.6,"o":0,"ry":-0.2}'>
+      <div class="stop-n">07</div>
+      <div class="stop-body">
+        <p class="stop-phase">The ride home</p><h3>Two robots in the trunk</h3>
+        <p>Second place, a trophy, and both robots packed in the back of the car.</p>
+        <p class="pin"><i></i>Amman, Jordan</p>
+        <button class="sfx" data-sfx="engine"><i></i>Sound</button>
+      </div>
+      <div class="stop-photos"><figure class="stop-photo wide" data-full="assets/photos/road-trip.jpg" data-cap="Both robots in the trunk, on the way home."><img src="assets/photos/road-trip.jpg" alt="Two team members with both robots in a car trunk" loading="lazy"></figure></div>
+    </article>
+  </div>
+</section>
+
+<!-- ═══════════ FINAL ROUND: WINS ═══════════ -->
+<section id="wins">
+  <div class="wins-hero" data-bot='{"x":0.36,"y":0.02,"s":1.12,"rx":0.22,"ry":-0.35,"spin":0.6,"auto":0.3}'>
+    <div class="col" data-reveal>
+      <p class="round">Final round <span>Achievements</span></p>
+      <div class="place"><b data-count="2">2</b><sup>ND</sup></div>
+      <h2 class="h">Runner-up, <em>RoboFight 2026.</em></h2>
+      <p class="lead">RoboFight Championship, Jordan, 3 April 2026. Held at Applied Science Private University (<bdi lang="ar" style="white-space:nowrap">جامعة العلوم التطبيقية</bdi>) in Amman.</p>
+    </div>
+  </div>
+  <div class="road" data-bot='{"x":0.7,"s":0.55,"o":0,"ry":0.4}'>
+    <div class="road-head" data-reveal>
+      <p class="round">The road <span>Where we fight</span></p>
+      <h2 class="h">From Amman <em>to the next cage.</em></h2>
+    </div>
+    <div class="road-grid">
+      <div class="mapbox" data-reveal>
+        <svg id="mena" viewBox="0 0 1026 900" role="img" aria-label="Map of the Middle East with RoboFight 2026 in Amman marked with an X and the next stop in Saudi Arabia"></svg>
+        <div class="tip" aria-live="polite"></div>
+        <p class="map-hint">Hover or tap the marks</p>
+      </div>
+      <ol class="legs">
+        <li class="leg done" data-stop="rf26" data-reveal tabindex="0">
+          <span class="leg-mark">&times;</span>
+          <div><p class="leg-k">Done &middot; 3 April 2026</p><h3>RoboFight 2026</h3><p>Applied Science Private University (ASU), Amman, Jordan</p><p class="leg-r">2nd place &middot; runner-up</p></div>
+        </li>
+        <li class="leg next" data-stop="zbh" data-reveal tabindex="0">
+          <span class="leg-mark"><i></i></span>
+          <div><p class="leg-k">Next stop &middot; March</p><h3>Zayed bin Hamdan University</h3><p>Saudi Arabia</p><p class="leg-r"><b id="daysToGo">&hellip;</b> days to March. Stay tuned.</p></div>
+        </li>
+      </ol>
+    </div>
+  </div>
+  <div class="trophies" data-bot='{"x":0.6,"s":0.6,"o":0,"ry":0.4}'>
+    <article class="card trophy" data-reveal>
+      <p class="t-label">Place</p><p class="t-big"><b data-count="2">2</b>nd</p><p>Runner-up, RoboFight Championship 2026</p>
+    </article>
+    <article class="card trophy" data-reveal>
+      <p class="t-label">Prize</p><p class="t-big"><b data-count="5000">5,000</b> JD</p><p>Prize cheque for DeathRoll</p>
+    </article>
+    <article class="card trophy" data-reveal>
+      <p class="t-label">Robots</p><p class="t-big"><b data-count="2">2</b></p><p>DeathRoll fought, and Shreddiator came home with a 500 JD cheque too</p>
+    </article>
+    <figure class="card trophy photo" data-reveal data-full="assets/photos/drum-trophy.jpg" data-cap="The drum and the trophy, side by side."><img src="assets/photos/drum-trophy.jpg" alt="The drum next to the RoboFight trophy" loading="lazy"></figure>
+  </div>
+</section>
+
+<!-- ═══════════ MEMORIES (sideways film strip) ═══════════ -->
+<section id="memories" data-bot='{"x":-0.6,"s":0.5,"o":0,"ry":0.4}'>
+  <div class="sticky">
+    <div class="mem-head"><p class="round">Bonus round <span>Memories</span></p><h2 class="h">Off the <em>camera roll.</em></h2></div>
+    <div class="track">
+      <figure data-full="assets/photos/team-main.jpg" data-cap="The team in the Hackerspace."><img src="assets/photos/team-main.jpg" alt="The team in the Hackerspace" loading="lazy"><figcaption>The whole crew</figcaption></figure>
+      <figure data-full="assets/photos/trio-two-robots.jpg" data-cap="DeathRoll, Shreddiator and the trophy."><img src="assets/photos/trio-two-robots.jpg" alt="Three members with both robots and the trophy" loading="lazy"><figcaption>Two robots, one trophy</figcaption></figure>
+      <figure class="tall" data-full="assets/photos/arena-cage.jpg" data-cap="DeathRoll in the cage."><img src="assets/photos/arena-cage.jpg" alt="DeathRoll in the cage" loading="lazy"><figcaption>In the cage</figcaption></figure>
+      <figure data-full="assets/photos/road-trip.jpg" data-cap="Heading home."><img src="assets/photos/road-trip.jpg" alt="Robots in the trunk" loading="lazy"><figcaption>Heading home</figcaption></figure>
+      <figure class="tall" data-full="assets/photos/controller-briefing.jpg" data-cap="Controller check."><img src="assets/photos/controller-briefing.jpg" alt="Controller check" loading="lazy"><figcaption>Controller check</figcaption></figure>
+      <figure data-full="assets/photos/drum-trophy.jpg" data-cap="The drum and the cup."><img src="assets/photos/drum-trophy.jpg" alt="Drum and trophy" loading="lazy"><figcaption>The drum and the cup</figcaption></figure>
+      <figure class="tall" data-full="assets/photos/arena-pit-repair.jpg" data-cap="Pit repairs."><img src="assets/photos/arena-pit-repair.jpg" alt="Pit repairs" loading="lazy"><figcaption>Pit stop</figcaption></figure>
+      <figure data-full="assets/photos/runner-up-cheques.jpg" data-cap="Runner-up, with the HTU flag."><img src="assets/photos/runner-up-cheques.jpg" alt="Team with the HTU flag" loading="lazy"><figcaption>Flag up</figcaption></figure>
+      <figure class="tall" data-full="assets/photos/test-box.jpg" data-cap="Inside the test box."><img src="assets/photos/test-box.jpg" alt="Robot in test box" loading="lazy"><figcaption>Test box</figcaption></figure>
+      <figure data-full="assets/photos/team-trophy.jpg" data-cap="Back home with the trophy."><img src="assets/photos/team-trophy.jpg" alt="Team with trophy" loading="lazy"><figcaption>Back home</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FIND US ═══════════ -->
+<section id="find" data-bot='{"x":0.6,"s":0.5,"o":0,"ry":0.4}'>
+  <div class="find-grid">
+    <div class="col" data-reveal>
+      <p class="round">Corner <span>Find us</span></p>
+      <h2 class="h">Where the <em>noise</em> comes from.</h2>
+      <div class="loc-tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-q="Al Hussein Technical University, Amman, Jordan" data-name="HTU Hackerspace" data-note="Al Hussein Technical University, Amman, Jordan. Where DeathRoll was designed, built and tested.">Our garage</button>
+        <button role="tab" aria-selected="false" data-q="Applied Science Private University, Amman, Jordan" data-name="RoboFight 2026 arena" data-note="Applied Science Private University, Amman. Where we took 2nd place.">The arena</button>
+        <button role="tab" aria-selected="false" data-name="Zayed bin Hamdan University" data-note="Saudi Arabia. Our next competition, in March. Stay tuned.">Next stop</button>
+      </div>
+      <h3 id="locName">HTU Hackerspace</h3>
+      <p id="locNote">Al Hussein Technical University, Amman, Jordan. Where DeathRoll was designed, built and tested.</p>
+    </div>
+    <div class="map" data-reveal>
+      <iframe id="map" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Al%20Hussein%20Technical%20University%2C%20Amman%2C%20Jordan&z=15&output=embed"></iframe>
+      <div id="mapSoon" hidden><span>Zayed bin Hamdan University</span><b>March &middot; stay tuned</b></div>
+      <div class="map-frame"></div>
+      <div id="mapAlt" hidden><p>The live map opens in Google Maps.</p><a class="btn btn-red small" id="mapLink" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Hussein+Technical+University+Amman" target="_blank" rel="noopener">Open in Google Maps</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="foot" data-bot='{"x":0,"y":0.3,"s":0.85,"rx":0.3,"ry":-0.4,"auto":0.25,"spin":0.15}'>
+  <div class="hazard"></div>
+  <div class="foot-big" aria-hidden="true">DEATHROLL</div>
+  <div class="foot-grid">
+    <div>
+      <p class="brand big"><span class="brand-mark"></span>DEATHROLL</p>
+      <p class="muted">The drum spinner of HTU Hackerspace.<br>Al Hussein Technical University, Amman, Jordan.</p>
+      <p class="pill"><span class="dot"></span>Next fight: Zayed bin Hamdan University &middot; March</p>
+    </div>
+    <nav aria-label="Footer">
+      <h4>Explore</h4>
+      <a href="#who">Who we are</a><a href="#anatomy">Anatomy</a><a href="#team">Team</a><a href="#story">Our story</a><a href="#wins">Achievements</a><a href="#memories">Memories</a>
+    </nav>
+    <div>
+      <h4>Follow the fight</h4>
+      <a class="ig" href="https://instagram.com/hs_deathroll" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>@hs_deathroll</a>
+      <a class="ig" href="https://instagram.com/hs_shreddiator" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>@hs_shreddiator</a>
+    </div>
+    <div>
+      <h4>Team</h4>
+      <p class="muted">Supervisor: Abedalrahman Ameen Yousef</p>
+      <p class="muted">RoboFight 2026 &middot; 3 April &middot; 2nd place</p>
+      <a id="toTop" class="btn btn-red small" href="#hero">Spin back up &uarr;</a>
+    </div>
+  </div>
+  <div class="foot-bottom"><span>&copy; 2026 HTU Hackerspace &middot; Team DeathRoll</span><span>Website &amp; film by Leen Shannak</span></div>
+</footer>
+
+<dialog id="lightbox"><figure><img alt=""><figcaption></figcaption></figure><button class="close" aria-label="Close">&times;</button></dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
