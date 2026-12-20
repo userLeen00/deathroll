@@ -58,9 +58,11 @@ const got = {glb: 0, nrm: 0}, size = {glb: 16.7e6, nrm: 9.1e6};
 const prog = () => setLoad(0.92 * (got.glb + got.nrm) / (size.glb + size.nrm));
 async function fetchBin(url) {
   const r = await fetch(url); if (!r.ok) throw new Error(url);
-  const total = +r.headers.get('content-length') || size.nrm, rd = r.body.getReader(), buf = new Uint8Array(total); let n = 0;
-  for (;;) { const {done, value} = await rd.read(); if (done) break; buf.set(value, n); n += value.length; got.nrm = n; prog(); }
-  return new Int8Array(buf.buffer, 0, n);
+  // content-length can be the compressed size (GitHub Pages gzips .bin), so collect chunks instead of trusting it
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); n += value.length; got.nrm = n; prog(); }
+  const buf = new Uint8Array(n); let o = 0; for (const c of parts) { buf.set(c, o); o += c.length; }
+  return new Int8Array(buf.buffer);
 }
 Promise.all([
   new GLTFLoader().loadAsync('assets/models/deathroll.glb', e => { got.glb = e.loaded; if (e.total) size.glb = e.total; prog(); }),
