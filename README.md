@@ -6,9 +6,17 @@ between sections, opens its cover and comes apart in the Anatomy section.
 ## Preview
 Double-click **Open DeathRoll website.command**. It starts a local server and opens the browser.
 
-## Publish
-Upload everything inside `site/` (for example to a GitHub Pages repo, like the portfolio).
-`site/` is the whole website: ~34 MB, mostly the 3D model (16.7 MB) and its normals (9.1 MB).
+## Live site
+https://userleen00.github.io/deathroll/  (repo: github.com/userLeen00/deathroll)
+
+`main` holds everything; the `gh-pages` branch is just the `site/` folder, which GitHub serves.
+After changing anything, publish it with (from this folder):
+```
+git add -A && git commit -m "what changed"
+git push origin main
+git subtree push --prefix site origin gh-pages
+```
+The live site updates about a minute later.
 
 ## Folders
 - `site/index.html` — all the text. Team names, story stops and achievements are plain HTML.
