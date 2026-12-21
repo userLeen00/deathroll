@@ -2,404 +2,360 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DeathRoll · HTU Hackerspace</title>
-<meta name="claude:search" content="A dark, scroll-driven website for a combat robot team. A 3D drum-spinner robot moves between sections, opens and comes apart, with team photos, a build story, an achievements map and sound effects. Like a fight-night poster crossed with a product launch page.">
 <meta name="description" content="DeathRoll, the drum-spinner combat robot of HTU Hackerspace. Runner-up at RoboFight 2026, Jordan.">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#08080a">
 <meta property="og:title" content="DeathRoll · HTU Hackerspace">
 <meta property="og:description" content="The drum spinner from Al Hussein Technical University. 2nd place at RoboFight 2026.">
-<meta property="og:image" content="assets/photos/team-main.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0b'/%3E%3Crect x='6' y='9' width='20' height='14' rx='3' fill='%23e10600'/%3E%3Cpath d='M9 9v14M13 9v14M17 9v14M21 9v14' stroke='%230a0a0b' stroke-width='1.6'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<meta property="og:image" content="https://userleen00.github.io/deathroll/assets/photos/team-main.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308080a'/%3E%3Crect x='5' y='9' width='22' height='14' rx='4' fill='%23e8121d'/%3E%3Cpath d='M10 9v14M14 9v14M18 9v14M22 9v14' stroke='%2308080a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="locked">
 
-<!-- ═══════════ intro gate ═══════════ -->
 <div id="gate" role="dialog" aria-modal="true" aria-label="Enter the site">
-  <div class="gate-inner">
-    <p class="kicker">HTU Hackerspace presents</p>
-    <div class="gate-choose">
-      <h1 class="gate-title">Before the fight&hellip;</h1>
-      <p class="gate-sub">This site makes noise: motors, metal and a crowd. Your choice.</p>
-      <div class="gate-btns">
-        <button id="enterSound" class="btn btn-red"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Enter with sound</button>
-        <button id="enterSilent" class="btn btn-ghost">Enter silent</button>
-      </div>
-    </div>
-    <div class="gate-count" hidden aria-live="assertive"></div>
-    <div class="gate-load"><span>Loading the robot</span><div id="loadbar"><i></i></div><span id="loadpct">000</span></div>
-    <button id="skipIntro" class="skip">Skip intro &rsaquo;</button>
+  <div class="stage" aria-hidden="true"><i class="stage-amb"></i><video src="assets/video/cage.mp4" poster="assets/video/cage.webp" width="600" height="1060" muted playsinline preload="auto"></video><i class="stage-dark"></i></div>
+  <div class="gate-choose">
+    <p class="gate-title"><span class="deep" data-t="Enter">Enter</span> <span class="deep" data-t="the cage">the cage</span></p>
+    <p class="gate-sub">The sounds are real: our drum, our hits, our arena. Turn it up.</p>
+    <div class="gate-btns"><button id="enterSound" class="btn">Enter with sound</button><button id="enterSilent" class="btn line">Enter silent</button></div>
   </div>
-  <div class="hazard hazard-top"></div><div class="hazard hazard-bot"></div>
+  <div class="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="gate-count" hidden aria-live="assertive"><span class="deep" data-t=""></span></div>
+  <i class="flash" aria-hidden="true"></i>
+  <div id="loadbar" aria-hidden="true"><i></i></div>
 </div>
 
+<div id="flood" aria-hidden="true"><i class="glow"></i><i class="smoke"></i><i class="smoke s2"></i></div>
 <canvas id="bot" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
+<nav id="rail" aria-label="Journey through the site"><i class="rl"><b></b></i><a href="#hero" style="--p:0.0000"><span>Start</span></a><a href="#film" style="--p:0.1250"><span>The film</span></a><a href="#team" style="--p:0.2500"><span>Team</span></a><a href="#anatomy" style="--p:0.3750"><span>Inside</span></a><a href="#route" style="--p:0.5000"><span>Route</span></a><a href="#wins" style="--p:0.6250"><span>Second place</span></a><a href="#next" style="--p:0.7500"><span>Next fight</span></a><a href="#memories" style="--p:0.8750"><span>Memories</span></a><a href="#find" style="--p:1.0000"><span>Find us</span></a><svg class="runner" viewBox="0 0 30 22" aria-hidden="true"><rect x="5" y="3" width="20" height="16" rx="3"/><path d="M10 3v16M15 3v16M20 3v16"/><rect class="w" x="1" y="0" width="5" height="22" rx="2.5"/><rect class="w" x="24" y="0" width="5" height="22" rx="2.5"/></svg></nav>
 
-<!-- ═══════════ nav ═══════════ -->
 <header class="nav">
-  <a class="brand" href="#hero" aria-label="DeathRoll, back to top"><span class="brand-mark"></span>DEATHROLL<small>HTU&nbsp;HS</small></a>
-  <nav class="nav-links" aria-label="Sections">
-    <a href="#who">Who</a><a href="#anatomy">Anatomy</a><a href="#team">Team</a><a href="#story">Story</a><a href="#wins">Wins</a><a href="#memories">Memories</a><a href="#find">Find us</a>
-  </nav>
-  <button id="soundBtn" class="sound" aria-label="Toggle sound"><b class="eq"><i></i><i></i><i></i><i></i></b><span>Sound off</span></button>
-  <div id="progress"><i></i></div>
+  <div class="id">
+    <a class="brand" href="#hero" aria-label="DeathRoll, back to top">DEATHROLL</a>
+    <a class="sign" href="https://userleen00.github.io" target="_blank" rel="noopener" aria-label="Made by Leen Shannak, open her portfolio">
+      <span class="sign-by">made by</span><span class="sign-name">Leen Shannak</span>
+      <svg class="sign-bot" viewBox="0 0 34 26" aria-hidden="true"><g class="wh"><circle cx="8" cy="18" r="6.6"/><path d="M8 12.5v11M2.5 18h11M4.1 14.1l7.8 7.8M11.9 14.1l-7.8 7.8"/></g><rect class="bd" x="6" y="5" width="22" height="13" rx="6.5"/><g class="wh"><circle cx="26" cy="18" r="6.6"/><path d="M26 12.5v11M20.5 18h11M22.1 14.1l7.8 7.8M29.9 14.1l-7.8 7.8"/></g><g class="ey"><circle cx="14" cy="10.6" r="1.7"/><circle cx="20.4" cy="10.6" r="1.7"/></g><path class="sm" d="M15.4 13.7q1.8 1.5 3.6 0"/></svg>
+    </a>
+  </div>
+  <nav class="nav-links" aria-label="Sections"><a href="#film">The film</a><a href="#team">Team</a><a href="#anatomy">Inside</a><a href="#route">Route</a><a href="#wins">Wins</a><a href="#next">Next fight</a><a href="#find">Find us</a></nav>
+  <button id="soundBtn" aria-label="Turn sound on" aria-pressed="false"><b class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></b></button>
+  <button id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
 </header>
-
-<div id="rpm" aria-hidden="true"><small>Drum</small><b>0000</b><small>rpm</small><span><i></i></span><em>scroll to spin it</em></div>
+<div id="menu" hidden><nav aria-label="Menu"><a href="#film">The film</a><a href="#team">Team</a><a href="#anatomy">Inside</a><a href="#route">Route</a><a href="#wins">Wins</a><a href="#next">Next fight</a><a href="#find">Find us</a></nav></div>
 
 <main>
-<!-- ═══════════ HERO ═══════════ -->
-<section id="hero" data-bot='{"x":0,"y":-0.06,"s":1.02,"rx":0.32,"ry":-0.55,"auto":0.16}'>
-  <div class="hero-bg" aria-hidden="true"><span>DEATH</span><span>ROLL</span></div>
-  <div class="hero-meta">
-    <p class="kicker"><span class="dot"></span>Combat robot &middot; drum spinner</p>
-    <p class="hero-tag">Built by students at <strong>HTU Hackerspace</strong>, Amman.<br>Runner-up at <strong class="y">RoboFight 2026</strong>.</p>
-  </div>
-  <div class="hero-side">
-    <div><small>Class</small><b>Drum spinner</b></div>
-    <div><small>Weapon motor</small><b>70120 &middot; 480 KV</b></div>
-    <div><small>Result</small><b class="r">2nd place</b></div>
-  </div>
-  <a class="scroll-cue" href="#who"><span>Scroll</span><i></i></a>
-</section>
-
-<!-- ═══════════ ROUND 1: WHO ═══════════ -->
-<section id="who" class="split" data-bot='{"x":0.5,"y":0,"s":0.95,"rx":0.15,"ry":0.95,"auto":0.1}'>
-  <div class="col" data-reveal>
-    <p class="round">Round 01 <span>Who we are</span></p>
-    <h2 class="h">We are <em>Team DeathRoll.</em></h2>
-    <p class="lead">A team of engineering students from <strong>Al Hussein Technical University (HTU)</strong> in Amman, Jordan, working out of the HTU Hackerspace.</p>
-    <p>We design, machine, wire and drive our own combat robots. DeathRoll is our drum spinner: an aluminium drum lined with steel teeth, spun by a brushless motor, rolling on two big wheels. Its sister robot is <strong>Shreddiator</strong>.</p>
-    <div class="chips"><span>Design</span><span>Machining</span><span>Electronics</span><span>Driving</span><span>Media</span></div>
+<!-- ═══ HERO: real parts float around the name, then slam together into the robot ═══ -->
+<section id="hero" data-glow="50 60 .8 .75">
+  <i class="wp" style="top:0" data-bot='{"x":0,"y":0,"s":0.3,"rx":0.9,"ry":-2.6,"o":0,"auto":0}'></i>
+  <i class="wp" style="top:93svh" data-bot='{"x":0,"y":0,"s":0.55,"rx":0.7,"ry":-1.8,"o":0,"auto":0}'></i>
+  <i class="wp" style="top:104svh" data-bot='{"x":0,"y":0,"s":1.12,"rx":0.3,"ry":-0.5,"auto":0.12,"spin":0.5}' data-bot-m='{"y":0.05,"s":0.9}'></i>
+  <i class="wp" style="top:132svh" data-bot='{"x":0,"y":0,"s":1.12,"rx":0.3,"ry":-0.5,"auto":0.12,"spin":0.5}' data-bot-m='{"y":0.05,"s":0.9}'></i>
+  <div class="hero-pin">
+    <h1 class="hero-t"><span><span class="deep rd" data-t="DEATH">DEATH</span></span><span><span class="deep" data-t="ROLL">ROLL</span></span></h1>
+    <img class="fig f1" src="assets/figures/hub.webp" width="760" height="756" alt="" style="--d:0">
+    <img class="fig f2" src="assets/figures/drum.webp" width="760" height="750" alt="" style="--d:1">
+    <img class="fig f3" src="assets/figures/esc.webp" width="615" height="439" alt="" style="--d:2">
+    <img class="fig f4" src="assets/figures/motor.webp" width="585" height="680" alt="" style="--d:3">
+    <p class="hero-l">Drum spinner<br>Built in Amman</p>
+    <p class="hero-r">Second place<br>RoboFight 2026</p>
+    <a class="hero-cue" href="#who">Scroll to build it<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
+    <div class="spark" aria-hidden="true"></div>
   </div>
 </section>
 
-<!-- ═══════════ cinematic film ═══════════ -->
-<section id="film" data-bot='{"x":0.6,"s":0.6,"o":0,"ry":1.6}' aria-label="Team photos">
-  <div class="stage">
-    <div class="frame"><img src="assets/photos/team-main.jpg" alt="The DeathRoll team in the HTU Hackerspace workshop, pointing at the drum"></div>
-    <div class="frame"><img src="assets/photos/team-trophy.jpg" alt="The team posing with the RoboFight trophy and the drum"></div>
-    <div class="frame"><img src="assets/photos/runner-up-cheques.jpg" alt="The team with the HTU flag and the RoboFight prize cheques"></div>
-    <div class="vignette"></div>
-    <div class="bars"><i></i><i></i></div>
-    <div class="subs">
-      <p class="sub"><small>A HTU Hackerspace production</small>This is the team.</p>
-      <p class="sub"><small>Amman, Jordan</small>One drum. A lot of late nights.</p>
-      <p class="sub"><small>RoboFight 2026 &middot; 3 April</small>And then it paid off.</p>
-    </div>
-    <div class="film-meta"><span class="rec"></span>REC &middot; HTU-HS &middot; 2026</div>
+<!-- ═══ WHO: one statement that lights up word by word ═══ -->
+<section id="who" data-glow="50 96 1 .5" data-bot='{"x":0.62,"y":-0.05,"s":0.8,"rx":0.2,"ry":0.9,"auto":0.1,"o":0.0}'>
+  <p class="say">We are six people from <u>Al Hussein Technical University</u> with one very <em>loud</em> robot. We draw it, cut it, wire it and drive it ourselves, out of the <u>HTU Hackerspace</u> in Amman.</p>
+</section>
+
+<!-- ═══ FILM: photos shown whole, never cropped ═══ -->
+<section id="film" data-glow="50 105 .9 .35" style="--n:8" aria-label="Team and robot photos">
+  <i class="wp" style="top:0" data-bot='{"x":0.5,"s":0.6,"o":0}'></i><i class="wp" style="top:100%" data-bot='{"x":0.5,"s":0.6,"o":0}'></i>
+  <div class="film-pin"><div class="amb" aria-hidden="true"><i></i><i></i></div>
+    <figure class="shot" style="--ar:1.3333;--ar1:1.3333;--gaps:0" data-ambient="assets/photos/team-main-b.webp" data-snd="shutter">
+      <div class="plates"><div class="plate" style="--a:1.3333"><img src="assets/photos/team-main.webp" srcset="assets/photos/team-main-s.webp 860w, assets/photos/team-main.webp 1700w" sizes="(max-width: 760px) 100vw, 70vw" width="1700" height="1275" alt="The DeathRoll team in the HTU Hackerspace workshop, pointing at the drum" decoding="async"><span class="behind" aria-hidden="true"><b>THE</b><b>TEAM</b></span><img src="assets/photos/team-main-people.webp" srcset="assets/photos/team-main-people-s.webp 860w, assets/photos/team-main-people.webp 1700w" sizes="(max-width: 760px) 100vw, 70vw" width="1700" height="1275" alt="" decoding="async" class="people"></div></div>
+      <figcaption><b>Six people, one drum.</b><span>HTU Hackerspace, Amman</span></figcaption>
+    </figure>
+    <figure class="shot" style="--ar:1.3333;--ar1:1.3333;--gaps:0" data-ambient="assets/photos/team-trophy-b.webp" data-snd="shutter">
+      <div class="plates"><div class="plate" style="--a:1.3333"><img src="assets/photos/team-trophy.webp" srcset="assets/photos/team-trophy-s.webp 860w, assets/photos/team-trophy.webp 1700w" sizes="(max-width: 760px) 100vw, 70vw" width="1700" height="1275" alt="The team with the RoboFight trophy and the drum" decoding="async"></div></div>
+      <figcaption><b>A trophy, after a lot of late nights.</b><span>Back in the workshop</span></figcaption>
+    </figure>
+    <figure class="shot" style="--ar:1.7782;--ar1:1.7782;--gaps:0" data-ambient="assets/photos/runner-up-cheques-b.webp" data-snd="shutter">
+      <div class="plates"><div class="plate" style="--a:1.7782"><img src="assets/photos/runner-up-cheques.webp" srcset="assets/photos/runner-up-cheques-s.webp 860w, assets/photos/runner-up-cheques.webp 1700w" sizes="(max-width: 760px) 100vw, 70vw" width="1700" height="956" alt="The team with the HTU flag and the RoboFight prize cheques" loading=lazy decoding="async"></div></div>
+      <figcaption><b>And then it paid off.</b><span>RoboFight 2026, 3 April</span></figcaption>
+    </figure>
+    <figure class="shot" style="--ar:2.0625;--ar1:0.5625;--gaps:2" data-ambient="assets/video/lathe.webp" data-snd="shutter">
+      <div class="plates"><div class="plate" style="--a:0.5625"><video src="assets/video/lathe.mp4" poster="assets/video/lathe.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="The aluminium drum turning on a lathe over a pile of shavings"></video></div><div class="plate" style="--a:0.7500"><img src="assets/photos/metal-shop.webp" srcset="assets/photos/metal-shop-s.webp 860w, assets/photos/metal-shop.webp 1275w" sizes="(max-width: 760px) 100vw, 70vw" width="1275" height="1700" alt="A team member at a saw in a metal workshop" loading=lazy decoding="async"></div><div class="plate" style="--a:0.7500"><img src="assets/photos/milling-wheel.webp" srcset="assets/photos/milling-wheel-s.webp 860w, assets/photos/milling-wheel.webp 960w" sizes="(max-width: 760px) 100vw, 70vw" width="960" height="1280" alt="A wheel being milled from solid aluminium" loading=lazy decoding="async"></div></div>
+      <figcaption><b>Raw metal goes in.</b><span>The work</span></figcaption>
+    </figure>
+    <figure class="shot" style="--ar:1.5000;--ar1:0.7500;--gaps:1" data-ambient="assets/photos/robot-stand-b.webp" data-snd="shutter">
+      <div class="plates"><div class="plate" style="--a:0.7500"><img src="assets/photos/robot-stand.webp" srcset="assets/photos/robot-stand-s.webp 860w, assets/photos/robot-stand.webp 1275w" sizes="(max-width: 760px) 100vw, 70vw" width="1275" height="1700" alt="DeathRoll finished, resting on its wooden stand" loading=lazy decoding="async"></div><div class="plate" style="--a:0.7500"><img src="assets/photos/drum-bare.webp" srcset="assets/photos/drum-bare-s.webp 860w, assets/photos/drum-bare.webp 960w" sizes="(max-width: 760px) 100vw, 70vw" width="960" height="1280" alt="The bare drum with its steel teeth" loading=lazy decoding="async"></div></div>
+      <figcaption><b>This comes out.</b><span>The robot</span></figcaption>
+    </figure>
+    <figure class="shot" style="--ar:1.1250;--ar1:0.5625;--gaps:1" data-ambient="assets/video/pit-a.webp" data-snd="shutter">
+      <div class="plates"><div class="plate" style="--a:0.5625"><video src="assets/video/pit-a.mp4" poster="assets/video/pit-a.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="Two team members repairing DeathRoll on the arena floor"></video></div><div class="plate" style="--a:0.5625"><video src="assets/video/pit-b.mp4" poster="assets/video/pit-b.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="Two team members checking DeathRoll inside the cage"></video></div></div>
+      <figcaption><b>Fix it. Fast.</b><span>Between rounds</span></figcaption>
+    </figure>
+    <figure class="shot" style="--ar:1.7927;--ar1:1.7927;--gaps:0" data-ambient="assets/photos/red-cage-b.webp" data-snd="leap">
+      <div class="plates"><div class="plate" style="--a:1.7927"><img src="assets/photos/red-cage.webp" srcset="assets/photos/red-cage-s.webp 860w, assets/photos/red-cage.webp 1280w" sizes="(max-width: 760px) 100vw, 70vw" width="1280" height="714" alt="DeathRoll throwing sparks in the red-lit RoboFight cage" loading=lazy decoding="async"></div></div>
+      <figcaption><b>Lights down. Drum up.</b><span>The cage</span></figcaption>
+    </figure>
+    <figure class="shot" style="--ar:1.1250;--ar1:0.5625;--gaps:1" data-ambient="assets/video/hit.webp" data-snd="strike">
+      <div class="plates"><div class="plate" style="--a:0.5625"><video src="assets/video/hit.mp4" poster="assets/video/hit.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="One hit from the drum launches a steel part to the top of the test box"></video></div><div class="plate" style="--a:0.5625"><video src="assets/video/leap.mp4" poster="assets/video/leap.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="DeathRoll throwing itself into the air inside the RoboFight cage"></video></div></div>
+      <figcaption><b>One hit.</b><span>Slowed down</span></figcaption>
+    </figure>
+    <div class="ticks" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
   </div>
 </section>
 
-<!-- ═══════════ ROUND 2: ANATOMY ═══════════ -->
+<!-- ═══ CREDITS ═══ swap a figure: replace assets/team/<name>.webp (cut-out photo, transparent background) ═══ -->
+<section id="team" data-glow="50 40 .8 .5">
+  <i class="wp" style="top:100%" data-bot='{"x":0.2,"y":-0.6,"s":0.6,"ry":-0.5,"o":0}'></i>
+  <h2 class="h slam"><span class="deep" data-t="The people">The people</span> <span class="deep" data-t="behind it">behind it</span></h2>
+  
+    <article class="credit big" data-reveal>
+      <img class="who" src="assets/team/abedalrahman.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async">
+      <div class="cr-text"><h3><span>Abedalrahman</span> <span>Ameen Yousef</span></h3><p>Supervisor</p></div>
+    </article>
+    <article class="credit big" data-reveal>
+      <img class="who" src="assets/team/yousef.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async">
+      <div class="cr-text"><h3><span>Yousef</span> <span>Khreem</span></h3><p>Mechanical</p></div>
+    </article><div class="duo">
+    <article class="credit " data-reveal>
+      <img class="who" src="assets/team/omar.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async">
+      <div class="cr-text"><h3><span>Omar</span> <span>Musa</span></h3><p>Mechanical</p></div>
+    </article>
+    <article class="credit " data-reveal>
+      <img class="who" src="assets/team/mohammad.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async">
+      <div class="cr-text"><h3><span>Mohammad</span></h3><p>Electrical</p></div>
+    </article></div><div class="duo">
+    <article class="credit " data-reveal>
+      <img class="who" src="assets/team/lina.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async">
+      <div class="cr-text"><h3><span>Lina</span></h3><p>Public relations</p></div>
+    </article>
+    <article class="credit " data-reveal>
+      <img class="who" src="assets/team/leen.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async">
+      <div class="cr-text"><h3><span>Leen</span> <span>Shannak</span></h3><p>Marketing and video editing</p></div>
+    </article></div>
+</section>
+
+<!-- ═══ CHARGE: DeathRoll comes out of the dark, straight at you ═══ -->
+<section id="charge" data-glow="50 62 .5 .5" aria-label="DeathRoll drives straight at the screen">
+  <i class="wp" style="top:18%" data-bot='{"x":0,"y":0.16,"s":0.07,"rx":0.05,"ry":0,"o":0,"auto":0,"spin":0.6}'></i>
+  <i class="wp" style="top:34%" data-bot='{"x":0,"y":0.1,"s":0.16,"rx":0.06,"ry":0.1,"auto":0,"spin":1}'></i>
+  <i class="wp" style="top:56%" data-bot='{"x":0,"y":0.02,"s":0.62,"rx":0.1,"ry":-0.08,"auto":0,"spin":1}'></i>
+  <i class="wp" style="top:76%" data-bot='{"x":0,"y":-0.1,"s":4.2,"rx":0.3,"ry":0,"auto":0,"spin":1}'></i>
+  <i class="wp" style="top:88%" data-bot='{"x":0,"y":-0.3,"s":5,"rx":0.5,"ry":0,"o":0,"auto":0,"spin":1}'></i>
+  <div class="charge-pin"><h2 class="charge-t slam"><span class="deep" data-t="Stand">Stand</span> <span class="deep" data-t="back">back</span></h2><i class="flash" aria-hidden="true"></i></div>
+</section>
+
+<!-- ═══ ANATOMY ═══ -->
 <section id="anatomy">
-  <div class="anat-head" data-reveal>
-    <p class="round">Round 02 <span>Anatomy</span></p>
-    <h2 class="h">Piece <em>by piece.</em></h2>
-    <p class="lead">Keep scrolling. The drum opens and every part comes apart, the same parts we machined and wired by hand.</p>
+  <div class="step intro" data-glow="66 55 1 .8" data-bot='{"x":0.3,"y":0.05,"s":1.35,"rx":0.55,"ry":-0.7,"rz":-0.12,"auto":0.05,"spin":0.3}' data-bot-m='{"x":0,"y":0.1,"s":1}'>
+    <h2 class="h slam"><span class="deep" data-t="Piece">Piece</span> <span class="deep" data-t="by piece">by piece</span></h2>
   </div>
-
-  <article class="step" data-bot='{"x":-0.42,"s":1.05,"rx":0.35,"ry":0.6,"auto":0.08,"spin":0.25}'>
-    <div class="card" data-reveal>
-      <span class="step-n">01 / 04</span>
-      <h3>The drum</h3>
-      <p>An aluminium ring shell, about <b>58&nbsp;cm</b> long, lined with steel tooth bars. The whole body is the weapon: when it spins, anything it touches gets thrown.</p>
-      <ul class="specs"><li><span>Shell</span>Aluminium ring</li><li><span>Teeth</span>Steel bars</li><li><span>Wheels</span>&Oslash;&nbsp;31&nbsp;cm</li></ul>
-      <button class="sfx" data-sfx="rev"><i></i>Hear it spin up</button>
+  <article class="step" data-glow="24 55 .85 .7" data-bot='{"x":-0.5,"s":1.16,"rx":0.95,"ry":2.5,"rz":0.2,"auto":0.05,"spin":0.4}' data-bot-m='{"x":0,"y":0.42,"s":0.86}'>
+    <div class="info">
+      <h3>The whole body is the weapon</h3>
+      <p>A ribbed aluminium drum, 58&nbsp;cm long, lined with teeth in hardened D2 tool steel. It spins around the robot, so it can hit from any side, and it still fights upside down.</p>
+      <dl><div><dt>Shell</dt><dd>Aluminium</dd></div><div><dt>Teeth</dt><dd>D2 tool steel</dd></div><div><dt>Wheels</dt><dd>31&nbsp;cm across</dd></div></dl>
+      <button class="sfx" data-sfx="real:box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Hear the real drum</button>
+      <figure class="pic" style="--ar:1.7778"><video src="assets/video/box.mp4" poster="assets/video/box.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="DeathRoll spinning up inside its glass test box"></video><figcaption>Spinning up in the test box</figcaption></figure>
     </div>
   </article>
-
-  <article class="step" data-bot='{"x":-0.42,"s":1.18,"rx":0.6,"ry":0.25,"cover":1,"auto":0.05}'>
-    <div class="card" data-reveal>
-      <span class="step-n">02 / 04</span>
-      <h3>Open the cover</h3>
-      <p>Inside the drum sits the weapon motor, a <b>70120 brushless, 480&nbsp;KV</b>, powered by <b>two 6S LiPo packs</b> through a brushless ESC. The packs ride in a blue 3D-printed holder.</p>
-      <figure class="ph" data-full="assets/photos/internals-1.jpg" data-cap="The inside: the blue 3D-printed battery holder and the weapon motor."><img src="assets/photos/internals-1.jpg" alt="Inside DeathRoll: blue battery holder, motor and wiring" loading="lazy"><figcaption>The real thing, on the bench</figcaption></figure>
+  <article class="step" data-glow="24 60 .7 .5" data-bot='{"x":-0.5,"y":-0.06,"s":1.02,"rx":0.6,"ry":0.25,"cover":1,"auto":0}' data-bot-m='{"x":0,"y":0.42,"s":0.84}'>
+    <div class="info">
+      <h3>Lift the cover</h3>
+      <p>The weapon motor sits in the middle: a 70120 brushless at 480&nbsp;KV, fed by two 6S packs in series. The core stays still while the drum spins around it.</p>
+      <figure class="pic solo" style="--ar:0.7500"><button class="zoom" data-full="assets/photos/internals-1.webp" data-cap="The real core, on the bench" aria-label="Open photo: Inside DeathRoll: the blue battery holder, the motor and the wiring"><img src="assets/photos/internals-1.webp" srcset="assets/photos/internals-1-s.webp 860w, assets/photos/internals-1.webp 1275w" sizes="(max-width: 760px) 92vw, 34vw" width="1275" height="1700" alt="Inside DeathRoll: the blue battery holder, the motor and the wiring" loading=lazy decoding="async"></button><figcaption>The real core, on the bench</figcaption></figure>
     </div>
   </article>
-
-  <article class="step" data-bot='{"x":-0.4,"s":0.86,"rx":0.4,"ry":0.8,"cover":1,"exp":1,"auto":0.1}'>
-    <div class="card" data-reveal>
-      <span class="step-n">03 / 04</span>
-      <h3>Every piece</h3>
-      <p>Pulled apart, it is a stack of parts we machined and weighed one by one.</p>
-      <div class="parts">
-        <figure data-full="assets/photos/wheel-scale.jpg" data-cap="Aluminium wheel hub on the scale: 1.462 kg."><img src="assets/photos/wheel-scale.jpg" alt="Wheel hub on a scale" loading="lazy"><figcaption>Wheel hub<b>1.462 kg</b></figcaption></figure>
-        <figure data-full="assets/photos/bearing-hub.jpg" data-cap="Bearing hub plate, machined in aluminium."><img src="assets/photos/bearing-hub.jpg" alt="Bearing hub plate" loading="lazy"><figcaption>Bearing hub<b>Aluminium</b></figcaption></figure>
-        <figure data-full="assets/photos/tooth-bar.jpg" data-cap="One of the steel tooth bars."><img src="assets/photos/tooth-bar.jpg" alt="Steel tooth bar" loading="lazy"><figcaption>Tooth bar<b>Steel</b></figcaption></figure>
-        <figure data-full="assets/photos/circlip.jpg" data-cap="A circlip: the small ring that holds the bearings in place."><img src="assets/photos/circlip.jpg" alt="Circlip in a hand" loading="lazy"><figcaption>Circlip<b>Holds it all</b></figcaption></figure>
-      </div>
+  <article class="step" data-glow="26 50 1 .75" data-bot='{"x":-0.5,"s":0.62,"rx":0.75,"ry":-0.95,"rz":0.1,"cover":1,"exp":1,"auto":0}' data-bot-m='{"x":0,"y":0.42,"s":0.62}'>
+    <div class="info">
+      <h3>Every piece, on its own</h3>
+      <p>We machined these and weighed them one by one. A broken tooth is made to be swapped in under five minutes, between rounds.</p>
+      <div class="row-pics"><figure class="pic " style="--ar:0.7500"><button class="zoom" data-full="assets/photos/wheel-scale.webp" data-cap="Wheel hub, 1.462 kg" aria-label="Open photo: Aluminium wheel hub on a scale"><img src="assets/photos/wheel-scale.webp" srcset="assets/photos/wheel-scale-s.webp 860w, assets/photos/wheel-scale.webp 1275w" sizes="(max-width: 760px) 92vw, 34vw" width="1275" height="1700" alt="Aluminium wheel hub on a scale" loading=lazy decoding="async"></button><figcaption>Wheel hub, 1.462 kg</figcaption></figure><figure class="pic " style="--ar:0.7500"><button class="zoom" data-full="assets/photos/bearing-hub.webp" data-cap="Bearing hub" aria-label="Open photo: Machined bearing hub plate"><img src="assets/photos/bearing-hub.webp" srcset="assets/photos/bearing-hub-s.webp 860w, assets/photos/bearing-hub.webp 1275w" sizes="(max-width: 760px) 92vw, 34vw" width="1275" height="1700" alt="Machined bearing hub plate" loading=lazy decoding="async"></button><figcaption>Bearing hub</figcaption></figure><figure class="pic " style="--ar:0.7659"><button class="zoom" data-full="assets/photos/tooth-bar.webp" data-cap="Tooth bar" aria-label="Open photo: Steel tooth bar held in a hand"><img src="assets/photos/tooth-bar.webp" srcset="assets/photos/tooth-bar-s.webp 860w, assets/photos/tooth-bar.webp 1302w" sizes="(max-width: 760px) 92vw, 34vw" width="1302" height="1700" alt="Steel tooth bar held in a hand" loading=lazy decoding="async"></button><figcaption>Tooth bar</figcaption></figure><figure class="pic " style="--ar:0.5624"><button class="zoom" data-full="assets/photos/circlip.webp" data-cap="Circlip" aria-label="Open photo: A circlip held in a hand"><img src="assets/photos/circlip.webp" srcset="assets/photos/circlip-s.webp 647w, assets/photos/circlip.webp 956w" sizes="(max-width: 760px) 92vw, 34vw" width="956" height="1700" alt="A circlip held in a hand" loading=lazy decoding="async"></button><figcaption>Circlip</figcaption></figure></div>
     </div>
   </article>
-
-  <article class="step" data-bot='{"x":-0.42,"s":1.1,"rx":0.75,"ry":-0.3,"cover":1,"exp":0.35,"auto":0.05}'>
-    <div class="card" data-reveal>
-      <span class="step-n">04 / 04</span>
-      <h3>Brain &amp; power</h3>
-      <p>The drive side runs on its own <b>4S LiPo</b> through a <b>dual H-bridge</b> motor controller. Commands come in on a <b>RadioMaster ER6</b> receiver, and an <b>XT90-S</b> loop key arms the whole robot.</p>
-      <ul class="specs"><li><span>Weapon</span>2 &times; 6S LiPo</li><li><span>Drive</span>4S LiPo</li><li><span>Receiver</span>RadioMaster ER6</li><li><span>Arming</span>XT90-S loop key</li></ul>
-      <button class="sfx" data-sfx="zap"><i></i>Arm it</button>
+  <article class="step" data-glow="24 45 .7 .6" data-bot='{"x":-0.5,"y":-0.06,"s":0.98,"rx":1.05,"ry":0.35,"rz":-0.1,"cover":1,"exp":0.35,"auto":0}' data-bot-m='{"x":0,"y":0.42,"s":0.74}'>
+    <div class="info">
+      <h3>Two hearts, two keys</h3>
+      <p>Driving and hitting run on separate batteries. Each one has its own loop key. Pull it out and that side is dead.</p>
+      <dl><div><dt>Weapon</dt><dd>12S, 50.4&nbsp;V full</dd></div><div><dt>Drive</dt><dd>4S, 16.8&nbsp;V full</dd></div><div><dt>Receiver</dt><dd>RadioMaster ER6</dd></div><div><dt>Safety</dt><dd>2 XT90-S loop keys</dd></div></dl>
+      <button class="sfx" data-sfx="zap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Arm it</button>
     </div>
   </article>
 </section>
 
-<!-- ═══════════ ROUND 3: TEAM ═══════════ -->
-<section id="team">
-  <div class="team-head" data-bot='{"x":0.46,"y":0.05,"s":0.8,"rx":0.2,"ry":-0.2,"spin":0.35,"auto":0.2}'>
-    <div class="col" data-reveal>
-      <p class="round">Round 03 <span>The team</span></p>
-      <h2 class="h">The people <em>behind the drum.</em></h2>
-      <p class="lead">Every robot has a crew. Here is ours.</p>
-    </div>
-  </div>
-  <div class="roster" data-bot='{"x":0.7,"y":0.2,"s":0.5,"o":0,"ry":0.4}'>
-    <article class="card fighter lead-card" data-reveal>
-      <span class="corner">Supervisor</span>
-      <div class="mono">AY</div>
-      <div><h3>Abedalrahman Ameen Yousef</h3><p class="role">Team supervisor</p></div>
+<!-- ═══ ROUTE: levels, left then right ═══ -->
+<section id="route" data-glow="78 50 .7 .5">
+  <div class="route-head"><h2 class="h slam"><span class="deep" data-t="Our route">Our route</span> <span class="deep" data-t="so far">so far</span></h2><p>Eight levels. Keep scrolling and DeathRoll jumps to the next one.</p></div>
+  <svg id="path" aria-hidden="true"><path class="p0"/><path class="p1"/></svg>
+  <div class="levels">
+    <article class="level left" id="lv-vision" data-bot='{"x":0.56,"y":0,"s":0.46,"rx":0.16,"ry":-0.35,"auto":0,"spin":0.2,"hop":0.34,"roll":6.2832}' data-bot-m='{"o":0}'>
+      <div class="lv-card" style="--sum:1.333">
+        <p class="lv-n">Level 1</p>
+        <h3>It started with a vision</h3>
+        <p class="lv-t">And a hard rejection, from many sides. So the nights got longer: most of DeathRoll happened late, in the lab.</p>
+        <button class="sfx" data-sfx="keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Hear the late shift</button>
+        <div class="lv-pics"><figure class="pic " style="--ar:1.3333"><button class="zoom" data-full="assets/photos/lab-late-night.webp" data-cap="Late nights in the lab" aria-label="Open photo: The team in the lab late at night with a laptop and the robot"><img src="assets/photos/lab-late-night.webp" srcset="assets/photos/lab-late-night-s.webp 860w, assets/photos/lab-late-night.webp 1700w" sizes="(max-width: 760px) 92vw, 34vw" width="1700" height="1275" alt="The team in the lab late at night with a laptop and the robot" loading=lazy decoding="async"></button><figcaption>Late nights in the lab</figcaption></figure></div>
+      </div>
+      <i class="pad" aria-hidden="true"></i>
     </article>
-    <div class="sector" data-reveal><h4><i class="ico-mech"></i>Mechanical sector</h4>
-      <article class="card fighter"><div class="mono">OM</div><div><h3>Omar Musa</h3><p class="role">Mechanical</p></div></article>
-      <article class="card fighter"><div class="mono">YK</div><div><h3>Yousef Khreem</h3><p class="role">Mechanical</p></div></article>
-    </div>
-    <div class="sector" data-reveal><h4><i class="ico-elec"></i>Electrical sector</h4>
-      <article class="card fighter"><div class="mono">M</div><div><h3>Mohammad</h3><p class="role">Electrical</p></div></article>
-    </div>
-    <div class="sector" data-reveal><h4><i class="ico-media"></i>PR &amp; media</h4>
-      <article class="card fighter"><div class="mono">L</div><div><h3>Lina</h3><p class="role">Public relations</p></div></article>
-      <article class="card fighter"><div class="mono">LS</div><div><h3>Leen Shannak</h3><p class="role">Marketing &amp; video editing</p></div></article>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════ ROUND 4: STORY ═══════════ -->
-<section id="story">
-  <div class="story-head" data-reveal data-bot='{"x":-0.7,"s":0.5,"o":0,"ry":1.2}'>
-    <p class="round">Round 04 <span>Our story</span></p>
-    <h2 class="h">Our route <em>so far.</em></h2>
-    <p class="lead">From a CAD file to the cage. Every stop has a sound: press it.</p>
-  </div>
-  <div class="route">
-    <div class="line"><i></i></div>
-
-    <article class="stop" data-reveal>
-      <div class="stop-n">01</div>
-      <div class="stop-body">
-        <p class="stop-phase">Design</p><h3>It started as a CAD file</h3>
-        <p>The ring shell, the hubs and the teeth were all drawn in Autodesk Inventor before a single piece of metal was cut.</p>
-        <p class="pin"><i></i>HTU Hackerspace, Amman</p>
-        <button class="sfx" data-sfx="keys"><i></i>Sound</button>
+    <article class="level right" id="lv-insisted" data-bot='{"x":-0.56,"y":0,"s":0.46,"rx":0.16,"ry":0.35,"auto":0,"spin":0.2,"hop":0.34,"roll":12.5664}' data-bot-m='{"o":0}'>
+      <div class="lv-card" style="--sum:1.312">
+        <p class="lv-n">Level 2</p>
+        <h3>A team that insisted</h3>
+        <p class="lv-t">They said no. We kept building.</p>
+        <button class="sfx" data-sfx="zap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Hear it power up</button>
+        <div class="lv-pics"><figure class="pic " style="--ar:0.7500"><button class="zoom" data-full="assets/photos/wiring-hands.webp" data-cap="Wiring it by hand" aria-label="Open photo: Hands wiring the inside of the robot on a crowded bench"><img src="assets/photos/wiring-hands.webp" srcset="assets/photos/wiring-hands-s.webp 860w, assets/photos/wiring-hands.webp 1200w" sizes="(max-width: 760px) 92vw, 34vw" width="1200" height="1600" alt="Hands wiring the inside of the robot on a crowded bench" loading=lazy decoding="async"></button><figcaption>Wiring it by hand</figcaption></figure><figure class="pic " style="--ar:0.5624"><button class="zoom" data-full="assets/photos/controller-briefing.webp" data-cap="Checking everything twice" aria-label="Open photo: Three team members checking the controller"><img src="assets/photos/controller-briefing.webp" srcset="assets/photos/controller-briefing-s.webp 647w, assets/photos/controller-briefing.webp 956w" sizes="(max-width: 760px) 92vw, 34vw" width="956" height="1700" alt="Three team members checking the controller" loading=lazy decoding="async"></button><figcaption>Checking everything twice</figcaption></figure></div>
       </div>
-      <div class="stop-photos"><figure class="stop-photo" data-full="assets/photos/cad-inventor.jpg" data-cap="The ring shell, designed in Autodesk Inventor."><img src="assets/photos/cad-inventor.jpg" alt="Inventor CAD model of the drum shell" loading="lazy"></figure></div>
+      <i class="pad" aria-hidden="true"></i>
     </article>
-
-    <article class="stop" data-reveal>
-      <div class="stop-n">02</div>
-      <div class="stop-body">
-        <p class="stop-phase">Machining</p><h3>Metal, cut to size</h3>
-        <p>Aluminium hubs, bearing plates and steel tooth bars. Then everything goes on the scale, because weight is everything in a combat robot.</p>
-        <p class="pin"><i></i>HTU Hackerspace, Amman</p>
-        <button class="sfx" data-sfx="grind"><i></i>Sound</button>
+    <article class="level left" id="lv-cad" data-bot='{"x":0.56,"y":0,"s":0.46,"rx":0.16,"ry":-0.35,"auto":0,"spin":0.2,"hop":0.34,"roll":18.8496}' data-bot-m='{"o":0}'>
+      <div class="lv-card tall" style="--sum:0.562">
+        <p class="lv-n">Level 3</p>
+        <h3>Then a CAD file</h3>
+        <p class="lv-t">The ring shell, the hubs and the teeth were drawn in Autodesk Inventor before any metal was cut.</p>
+        <button class="sfx" data-sfx="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Hear a click</button>
+        <div class="lv-pics"><figure class="pic " style="--ar:0.5624"><button class="zoom" data-full="assets/photos/cad-inventor.webp" data-cap="The shell, before it was real" aria-label="Open photo: The drum shell as a CAD model on a screen"><img src="assets/photos/cad-inventor.webp" srcset="assets/photos/cad-inventor-s.webp 647w, assets/photos/cad-inventor.webp 956w" sizes="(max-width: 760px) 92vw, 34vw" width="956" height="1700" alt="The drum shell as a CAD model on a screen" loading=lazy decoding="async"></button><figcaption>The shell, before it was real</figcaption></figure></div>
       </div>
-      <div class="stop-photos">
-        <figure class="stop-photo" data-full="assets/photos/wheel-scale.jpg" data-cap="Aluminium wheel hub on the scale: 1.462 kg."><img src="assets/photos/wheel-scale.jpg" alt="Wheel hub on a scale" loading="lazy"></figure>
-        <figure class="stop-photo" data-full="assets/photos/bearing-hub.jpg" data-cap="Bearing hub plate."><img src="assets/photos/bearing-hub.jpg" alt="Bearing hub plate" loading="lazy"></figure>
-      </div>
+      <i class="pad" aria-hidden="true"></i>
     </article>
-
-    <article class="stop" data-reveal>
-      <div class="stop-n">03</div>
-      <div class="stop-body">
-        <p class="stop-phase">Wiring &amp; tuning</p><h3>Late nights in the lab</h3>
-        <p>Motor, ESC, batteries, receiver. Hours of setting up the weapon motor on a laptop until it behaved.</p>
-        <p class="pin"><i></i>HTU, Amman</p>
-        <button class="sfx" data-sfx="zap"><i></i>Sound</button>
+    <article class="level right" id="lv-metal" data-bot='{"x":-0.56,"y":0,"s":0.46,"rx":0.16,"ry":0.35,"auto":0,"spin":0.2,"hop":0.34,"roll":25.1328}' data-bot-m='{"o":0}'>
+      <div class="lv-card" style="--sum:1.875">
+        <p class="lv-n">Level 4</p>
+        <h3>Metal, cut to size</h3>
+        <p class="lv-t">Sawn, turned on the lathe, milled, then put on the scale. In this sport, weight is everything.</p>
+        <button class="sfx" data-sfx="grind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Hear the grinder</button>
+        <div class="lv-pics"><figure class="pic " style="--ar:0.5625"><button class="zoom" data-full="assets/photos/tube-saw.webp" data-cap="The first cut" aria-label="Open photo: A thick metal tube being cut on a red bandsaw"><img src="assets/photos/tube-saw.webp" srcset="assets/photos/tube-saw-s.webp 647w, assets/photos/tube-saw.webp 720w" sizes="(max-width: 760px) 92vw, 34vw" width="720" height="1280" alt="A thick metal tube being cut on a red bandsaw" loading=lazy decoding="async"></button><figcaption>The first cut</figcaption></figure><figure class="pic" style="--ar:0.5625"><video src="assets/video/lathe.mp4" poster="assets/video/lathe.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="The drum turning on the lathe"></video><figcaption>On the lathe</figcaption></figure><figure class="pic " style="--ar:0.7500"><button class="zoom" data-full="assets/photos/wheel-scale.webp" data-cap="1.462 kg" aria-label="Open photo: A wheel hub on a scale"><img src="assets/photos/wheel-scale.webp" srcset="assets/photos/wheel-scale-s.webp 860w, assets/photos/wheel-scale.webp 1275w" sizes="(max-width: 760px) 92vw, 34vw" width="1275" height="1700" alt="A wheel hub on a scale" loading=lazy decoding="async"></button><figcaption>1.462 kg</figcaption></figure></div>
       </div>
-      <div class="stop-photos"><figure class="stop-photo wide" data-full="assets/photos/lab-late-night.jpg" data-cap="Late night in the lab, tuning the weapon motor."><img src="assets/photos/lab-late-night.jpg" alt="Team members in the lab with a laptop and the robot" loading="lazy"></figure></div>
+      <i class="pad" aria-hidden="true"></i>
     </article>
-
-    <article class="stop" data-reveal>
-      <div class="stop-n">04</div>
-      <div class="stop-body">
-        <p class="stop-phase">Assembly</p><h3>Everything fits inside the drum</h3>
-        <p>Batteries in the blue holder, the motor in the middle, hubs on both ends, circlips to hold it all.</p>
-        <p class="pin"><i></i>HTU Hackerspace, Amman</p>
-        <button class="sfx" data-sfx="open"><i></i>Sound</button>
+    <article class="level left" id="lv-packed" data-bot='{"x":0.56,"y":0,"s":0.46,"rx":0.16,"ry":-0.35,"auto":0,"spin":0.2,"hop":0.34,"roll":31.4160}' data-bot-m='{"o":0}'>
+      <div class="lv-card" style="--sum:1.500">
+        <p class="lv-n">Level 5</p>
+        <h3>Packed tight, built to hit</h3>
+        <p class="lv-t">Batteries in the blue holder, the motor in the middle, a hub on each end, and circlips to lock it all in place.</p>
+        <button class="sfx" data-sfx="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Hear it close</button>
+        <div class="lv-pics"><figure class="pic " style="--ar:0.7500"><button class="zoom" data-full="assets/photos/internals-1.webp" data-cap="The core" aria-label="Open photo: The blue battery holder and motor between two aluminium hubs"><img src="assets/photos/internals-1.webp" srcset="assets/photos/internals-1-s.webp 860w, assets/photos/internals-1.webp 1275w" sizes="(max-width: 760px) 92vw, 34vw" width="1275" height="1700" alt="The blue battery holder and motor between two aluminium hubs" loading=lazy decoding="async"></button><figcaption>The core</figcaption></figure><figure class="pic " style="--ar:0.7500"><button class="zoom" data-full="assets/photos/chassis-bench.webp" data-cap="On its own wheels" aria-label="Open photo: The robot on its wheels without the drum shell"><img src="assets/photos/chassis-bench.webp" srcset="assets/photos/chassis-bench-s.webp 860w, assets/photos/chassis-bench.webp 1200w" sizes="(max-width: 760px) 92vw, 34vw" width="1200" height="1600" alt="The robot on its wheels without the drum shell" loading=lazy decoding="async"></button><figcaption>On its own wheels</figcaption></figure></div>
       </div>
-      <div class="stop-photos">
-        <figure class="stop-photo" data-full="assets/photos/internals-2.jpg" data-cap="The inside of DeathRoll during assembly."><img src="assets/photos/internals-2.jpg" alt="DeathRoll internals during assembly" loading="lazy"></figure>
-        <figure class="stop-photo" data-full="assets/photos/circlip.jpg" data-cap="A circlip."><img src="assets/photos/circlip.jpg" alt="Circlip" loading="lazy"></figure>
-      </div>
+      <i class="pad" aria-hidden="true"></i>
     </article>
-
-    <article class="stop" data-reveal>
-      <div class="stop-n">05</div>
-      <div class="stop-body">
-        <p class="stop-phase">Testing</p><h3>First drive, first spin</h3>
-        <p>First it drove with no shell at all. Then the drum went on, strapped down to the floor for the first spin-up, and into the test box.</p>
-        <p class="pin"><i></i>HTU, Amman</p>
-        <button class="sfx" data-sfx="rev"><i></i>Sound</button>
+    <article class="level right" id="lv-spin" data-bot='{"x":-0.56,"y":0,"s":0.46,"rx":0.16,"ry":0.35,"auto":0,"spin":0.2,"hop":0.34,"roll":37.6992}' data-bot-m='{"o":0}'>
+      <div class="lv-card" style="--sum:1.125">
+        <p class="lv-n">Level 6</p>
+        <h3>First drive, first spin</h3>
+        <p class="lv-t">It drove with no shell at all. Then the drum went on, strapped to the floor for the first spin-up.</p>
+        <button class="sfx" data-sfx="real:spin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Hear the real drum</button>
+        <div class="lv-pics"><figure class="pic " style="--ar:0.5625"><button class="zoom" data-full="assets/photos/walk-test.webp" data-cap="First drive" aria-label="Open photo: The robot driving across the workshop floor without its shell"><img src="assets/photos/walk-test.webp" srcset="assets/photos/walk-test-s.webp 647w, assets/photos/walk-test.webp 720w" sizes="(max-width: 760px) 92vw, 34vw" width="720" height="1280" alt="The robot driving across the workshop floor without its shell" loading=lazy decoding="async"></button><figcaption>First drive</figcaption></figure><figure class="pic" style="--ar:0.5625"><video src="assets/video/spin.mp4" poster="assets/video/spin.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="The drum spinning up, strapped to the workshop floor"></video><figcaption>First spin, strapped down</figcaption></figure></div>
       </div>
-      <div class="stop-photos">
-        <figure class="stop-photo" data-full="assets/photos/first-drive.jpg" data-cap="First drive test, no shell yet."><img src="assets/photos/first-drive.jpg" alt="Robot driving without its shell" loading="lazy"></figure>
-        <figure class="stop-photo" data-full="assets/photos/strap-test.jpg" data-cap="Strapped down for the first spin-up."><img src="assets/photos/strap-test.jpg" alt="Drum strapped down for a spin test" loading="lazy"></figure>
-        <figure class="stop-photo" data-full="assets/photos/test-box.jpg" data-cap="The test box, designed and fabricated by Manara Tech-lab."><img src="assets/photos/test-box.jpg" alt="DeathRoll in the test box" loading="lazy"></figure>
-      </div>
+      <i class="pad" aria-hidden="true"></i>
     </article>
-
-    <article class="stop stop-fight" data-reveal>
-      <div class="stop-n">06</div>
-      <div class="stop-body">
-        <p class="stop-phase">Fight day &middot; 3 April 2026</p><h3>RoboFight 2026</h3>
-        <p>The cage, the crowd, pit repairs between rounds, last checks on the controller. DeathRoll fought its way to second place.</p>
-        <p class="pin"><i></i>Applied Science Private University, Amman</p>
-        <button class="sfx" data-sfx="crowd"><i></i>Sound</button>
+    <article class="level left fight" id="lv-fight" data-bot='{"x":0.56,"y":0,"s":0.46,"rx":0.16,"ry":-0.35,"auto":0,"spin":0.2,"hop":0.34,"roll":43.9824}' data-bot-m='{"o":0}'>
+      <div class="lv-card" style="--sum:1.125">
+        <p class="lv-n">Level 7</p>
+        <h3>RoboFight 2026</h3>
+        <p class="lv-t">The cage, the crowd, repairs between rounds. On 3 April DeathRoll fought its way to second place at Applied Science Private University.</p>
+        <button class="sfx" data-sfx="crowd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Hear the crowd</button>
+        <div class="lv-pics"><figure class="pic " style="--ar:0.5624"><button class="zoom" data-full="assets/photos/arena-cage.webp" data-cap="In the cage" aria-label="Open photo: DeathRoll in the blue-lit cage"><img src="assets/photos/arena-cage.webp" srcset="assets/photos/arena-cage-s.webp 647w, assets/photos/arena-cage.webp 956w" sizes="(max-width: 760px) 92vw, 34vw" width="956" height="1700" alt="DeathRoll in the blue-lit cage" loading=lazy decoding="async"></button><figcaption>In the cage</figcaption></figure><figure class="pic" style="--ar:0.5625"><video src="assets/video/pit-b.mp4" poster="assets/video/pit-b.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="Two team members checking the robot inside the cage"></video><figcaption>Last checks</figcaption></figure></div>
       </div>
-      <div class="stop-photos">
-        <figure class="stop-photo" data-full="assets/photos/arena-cage.jpg" data-cap="DeathRoll in the RoboFight cage."><img src="assets/photos/arena-cage.jpg" alt="DeathRoll in the arena cage" loading="lazy"></figure>
-        <figure class="stop-photo" data-full="assets/photos/arena-pit-repair.jpg" data-cap="Pit repairs between fights."><img src="assets/photos/arena-pit-repair.jpg" alt="Team repairing the robot in the pit" loading="lazy"></figure>
-        <figure class="stop-photo" data-full="assets/photos/controller-briefing.jpg" data-cap="Last checks on the controller."><img src="assets/photos/controller-briefing.jpg" alt="Team members with the controller" loading="lazy"></figure>
-      </div>
+      <i class="pad" aria-hidden="true"></i>
     </article>
-
-    <article class="stop" data-reveal data-bot='{"x":0.5,"s":0.6,"o":0,"ry":-0.2}'>
-      <div class="stop-n">07</div>
-      <div class="stop-body">
-        <p class="stop-phase">The ride home</p><h3>Two robots in the trunk</h3>
-        <p>Second place, a trophy, and both robots packed in the back of the car.</p>
-        <p class="pin"><i></i>Amman, Jordan</p>
-        <button class="sfx" data-sfx="engine"><i></i>Sound</button>
+    <article class="level right" id="lv-trunk" data-bot='{"x":-0.56,"y":0,"s":0.46,"rx":0.16,"ry":0.35,"auto":0,"spin":0.2,"hop":0.34,"roll":50.2656}' data-bot-m='{"o":0}'>
+      <div class="lv-card" style="--sum:1.333">
+        <p class="lv-n">Level 8</p>
+        <h3>Two robots in the trunk</h3>
+        <p class="lv-t">Second place, a trophy, and both robots packed in the back of the car.</p>
+        <button class="sfx" data-sfx="trunk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Slam the trunk</button>
+        <div class="lv-pics"><figure class="pic " style="--ar:1.3333"><button class="zoom" data-full="assets/photos/road-trip.webp" data-cap="Heading home" aria-label="Open photo: Two team members beside a car trunk with both robots inside"><img src="assets/photos/road-trip.webp" srcset="assets/photos/road-trip-s.webp 860w, assets/photos/road-trip.webp 1700w" sizes="(max-width: 760px) 92vw, 34vw" width="1700" height="1275" alt="Two team members beside a car trunk with both robots inside" loading=lazy decoding="async"></button><figcaption>Heading home</figcaption></figure></div>
       </div>
-      <div class="stop-photos"><figure class="stop-photo wide" data-full="assets/photos/road-trip.jpg" data-cap="Both robots in the trunk, on the way home."><img src="assets/photos/road-trip.jpg" alt="Two team members with both robots in a car trunk" loading="lazy"></figure></div>
+      <i class="pad" aria-hidden="true"></i>
+    </article>
+    <article class="level lock left" id="lv-next" data-glow="78 50 .9 .8" data-bot='{"x":0.56,"y":0,"s":0.46,"rx":0.16,"ry":-0.35,"auto":0,"spin":0.2,"hop":0.34,"roll":56.5488}' data-bot-m='{"o":0}'>
+      <div class="lv-card">
+        <p class="lv-n"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/></svg>Level 9, locked</p>
+        <h3>The world championship</h3>
+        <p class="lv-t">RoboNexus 2027, Saudi Arabia. One step left to qualify.</p>
+        <a class="btn" href="#next">See the next fight</a>
+      </div>
+      <i class="pad" aria-hidden="true"></i>
     </article>
   </div>
 </section>
 
-<!-- ═══════════ FINAL ROUND: WINS ═══════════ -->
-<section id="wins">
-  <div class="wins-hero" data-bot='{"x":0.36,"y":0.02,"s":1.12,"rx":0.22,"ry":-0.35,"spin":0.6,"auto":0.3}'>
-    <div class="col" data-reveal>
-      <p class="round">Final round <span>Achievements</span></p>
-      <div class="place"><b data-count="2">2</b><sup>ND</sup></div>
-      <h2 class="h">Runner-up, <em>RoboFight 2026.</em></h2>
-      <p class="lead">RoboFight Championship, Jordan, 3 April 2026. Held at Applied Science Private University (<bdi lang="ar" style="white-space:nowrap">جامعة العلوم التطبيقية</bdi>) in Amman.</p>
-    </div>
+<!-- ═══ WINS ═══ -->
+<section id="wins" data-glow="74 70 1 .85">
+  <div class="wins-top" data-bot='{"x":0.5,"y":-0.46,"s":0.86,"rx":0.22,"ry":-0.35,"spin":0.6,"auto":0.3}' data-bot-m='{"x":0,"y":-0.42,"s":0.9}'>
+    <h2 class="huge slam"><span class="deep" data-t="2nd">2nd</span></h2>
+    <p class="wins-l">Runner-up at the RoboFight Championship, Jordan. 3 April 2026, Applied Science Private University (<bdi lang="ar">جامعة العلوم التطبيقية</bdi>), Amman.</p>
   </div>
-  <div class="road" data-bot='{"x":0.7,"s":0.55,"o":0,"ry":0.4}'>
-    <div class="road-head" data-reveal>
-      <p class="round">The road <span>Where we fight</span></p>
-      <h2 class="h">From Amman <em>to the next cage.</em></h2>
+</section>
+<section id="proof" data-glow="20 60 .7 .4" data-bot='{"x":0.6,"s":0.6,"o":0}'>
+  <div class="proof-pics"><figure class="pic " style="--ar:1.3333"><button class="zoom" data-full="assets/photos/drum-trophy.webp" data-cap="The drum and the cup" aria-label="Open photo: The drum next to the RoboFight trophy"><img src="assets/photos/drum-trophy.webp" srcset="assets/photos/drum-trophy-s.webp 860w, assets/photos/drum-trophy.webp 1700w" sizes="(max-width: 760px) 92vw, 50vw" width="1700" height="1275" alt="The drum next to the RoboFight trophy" loading=lazy decoding="async"></button><figcaption>The drum and the cup</figcaption></figure><p class="prize"><strong>5,000 JD</strong> for DeathRoll. <strong>500 JD</strong> for its sister robot, Shreddiator.</p></div>
+</section>
+
+<section id="map-sec" data-glow="70 50 .7 .4" data-bot='{"x":0.6,"s":0.6,"o":0}'>
+  <h2 class="h slam"><span class="deep" data-t="Amman to">Amman to</span> <span class="deep" data-t="Dhahran">Dhahran</span></h2>
+  <div class="road-grid">
+    <div class="mapbox">
+      <svg id="mena" viewBox="0 0 1026 900" role="img" aria-label="Map of the Middle East. RoboFight 2026 in Amman is marked with an X. The next fight is RoboNexus 2027 in Dhahran, Saudi Arabia."></svg>
+      <div class="tip" aria-live="polite"></div>
     </div>
-    <div class="road-grid">
-      <div class="mapbox" data-reveal>
-        <svg id="mena" viewBox="0 0 1026 900" role="img" aria-label="Map of the Middle East with RoboFight 2026 in Amman marked with an X and the next stop in Saudi Arabia"></svg>
-        <div class="tip" aria-live="polite"></div>
-        <p class="map-hint">Hover or tap the marks</p>
-      </div>
-      <ol class="legs">
-        <li class="leg done" data-stop="rf26" data-reveal tabindex="0">
-          <span class="leg-mark">&times;</span>
-          <div><p class="leg-k">Done &middot; 3 April 2026</p><h3>RoboFight 2026</h3><p>Applied Science Private University (ASU), Amman, Jordan</p><p class="leg-r">2nd place &middot; runner-up</p></div>
-        </li>
-        <li class="leg next" data-stop="zbh" data-reveal tabindex="0">
-          <span class="leg-mark"><i></i></span>
-          <div><p class="leg-k">Next stop &middot; March</p><h3>Zayed bin Hamdan University</h3><p>Saudi Arabia</p><p class="leg-r"><b id="daysToGo">&hellip;</b> days to March. Stay tuned.</p></div>
-        </li>
-      </ol>
-    </div>
-  </div>
-  <div class="trophies" data-bot='{"x":0.6,"s":0.6,"o":0,"ry":0.4}'>
-    <article class="card trophy" data-reveal>
-      <p class="t-label">Place</p><p class="t-big"><b data-count="2">2</b>nd</p><p>Runner-up, RoboFight Championship 2026</p>
-    </article>
-    <article class="card trophy" data-reveal>
-      <p class="t-label">Prize</p><p class="t-big"><b data-count="5000">5,000</b> JD</p><p>Prize cheque for DeathRoll</p>
-    </article>
-    <article class="card trophy" data-reveal>
-      <p class="t-label">Robots</p><p class="t-big"><b data-count="2">2</b></p><p>DeathRoll fought, and Shreddiator came home with a 500 JD cheque too</p>
-    </article>
-    <figure class="card trophy photo" data-reveal data-full="assets/photos/drum-trophy.jpg" data-cap="The drum and the trophy, side by side."><img src="assets/photos/drum-trophy.jpg" alt="The drum next to the RoboFight trophy" loading="lazy"></figure>
+    <ol class="legs">
+      <li class="leg done" data-stop="rf26" tabindex="0"><h3>RoboFight 2026</h3><p>ASU, Amman, Jordan</p><p class="leg-r">Second place</p></li>
+      <li class="leg next" data-stop="rn27" tabindex="0"><h3>RoboNexus 2027</h3><p>KFUPM, Dhahran, Saudi Arabia</p><p class="leg-r">20 to 22 March. Stay tuned.</p></li>
+    </ol>
   </div>
 </section>
 
-<!-- ═══════════ MEMORIES (sideways film strip) ═══════════ -->
-<section id="memories" data-bot='{"x":-0.6,"s":0.5,"o":0,"ry":0.4}'>
-  <div class="sticky">
-    <div class="mem-head"><p class="round">Bonus round <span>Memories</span></p><h2 class="h">Off the <em>camera roll.</em></h2></div>
-    <div class="track">
-      <figure data-full="assets/photos/team-main.jpg" data-cap="The team in the Hackerspace."><img src="assets/photos/team-main.jpg" alt="The team in the Hackerspace" loading="lazy"><figcaption>The whole crew</figcaption></figure>
-      <figure data-full="assets/photos/trio-two-robots.jpg" data-cap="DeathRoll, Shreddiator and the trophy."><img src="assets/photos/trio-two-robots.jpg" alt="Three members with both robots and the trophy" loading="lazy"><figcaption>Two robots, one trophy</figcaption></figure>
-      <figure class="tall" data-full="assets/photos/arena-cage.jpg" data-cap="DeathRoll in the cage."><img src="assets/photos/arena-cage.jpg" alt="DeathRoll in the cage" loading="lazy"><figcaption>In the cage</figcaption></figure>
-      <figure data-full="assets/photos/road-trip.jpg" data-cap="Heading home."><img src="assets/photos/road-trip.jpg" alt="Robots in the trunk" loading="lazy"><figcaption>Heading home</figcaption></figure>
-      <figure class="tall" data-full="assets/photos/controller-briefing.jpg" data-cap="Controller check."><img src="assets/photos/controller-briefing.jpg" alt="Controller check" loading="lazy"><figcaption>Controller check</figcaption></figure>
-      <figure data-full="assets/photos/drum-trophy.jpg" data-cap="The drum and the cup."><img src="assets/photos/drum-trophy.jpg" alt="Drum and trophy" loading="lazy"><figcaption>The drum and the cup</figcaption></figure>
-      <figure class="tall" data-full="assets/photos/arena-pit-repair.jpg" data-cap="Pit repairs."><img src="assets/photos/arena-pit-repair.jpg" alt="Pit repairs" loading="lazy"><figcaption>Pit stop</figcaption></figure>
-      <figure data-full="assets/photos/runner-up-cheques.jpg" data-cap="Runner-up, with the HTU flag."><img src="assets/photos/runner-up-cheques.jpg" alt="Team with the HTU flag" loading="lazy"><figcaption>Flag up</figcaption></figure>
-      <figure class="tall" data-full="assets/photos/test-box.jpg" data-cap="Inside the test box."><img src="assets/photos/test-box.jpg" alt="Robot in test box" loading="lazy"><figcaption>Test box</figcaption></figure>
-      <figure data-full="assets/photos/team-trophy.jpg" data-cap="Back home with the trophy."><img src="assets/photos/team-trophy.jpg" alt="Team with trophy" loading="lazy"><figcaption>Back home</figcaption></figure>
-    </div>
+<!-- ═══ NEXT FIGHT ═══ -->
+<section id="next" data-glow="50 46 .9 .75" data-bot='{"x":0,"y":0.22,"s":0.7,"rx":0.3,"ry":-0.4,"auto":0.3,"spin":0.4}' data-bot-m='{"y":0.2,"s":0.66}'>
+  <h2 class="next-t slam"><span class="deep" data-t="Next">Next</span> <span class="deep" data-t="fight">fight</span></h2>
+  <div class="next-b">
+    <p class="next-n">RoboNexus World Championship</p>
+    <p class="next-d">20 to 22 March 2027</p>
+    <p>King Fahd University of Petroleum and Minerals (KFUPM), Dhahran, Saudi Arabia. We are one step away from qualifying.</p>
   </div>
+  <p class="next-c"><b id="daysToGo">&hellip;</b><span>days to go</span></p>
 </section>
 
-<!-- ═══════════ FIND US ═══════════ -->
-<section id="find" data-bot='{"x":0.6,"s":0.5,"o":0,"ry":0.4}'>
-  <div class="find-grid">
-    <div class="col" data-reveal>
-      <p class="round">Corner <span>Find us</span></p>
-      <h2 class="h">Where the <em>noise</em> comes from.</h2>
-      <div class="loc-tabs" role="tablist">
-        <button role="tab" aria-selected="true" data-q="Al Hussein Technical University, Amman, Jordan" data-name="HTU Hackerspace" data-note="Al Hussein Technical University, Amman, Jordan. Where DeathRoll was designed, built and tested.">Our garage</button>
-        <button role="tab" aria-selected="false" data-q="Applied Science Private University, Amman, Jordan" data-name="RoboFight 2026 arena" data-note="Applied Science Private University, Amman. Where we took 2nd place.">The arena</button>
-        <button role="tab" aria-selected="false" data-name="Zayed bin Hamdan University" data-note="Saudi Arabia. Our next competition, in March. Stay tuned.">Next stop</button>
-      </div>
-      <h3 id="locName">HTU Hackerspace</h3>
-      <p id="locNote">Al Hussein Technical University, Amman, Jordan. Where DeathRoll was designed, built and tested.</p>
+<!-- ═══ MEMORIES ═══ -->
+<section id="memories" data-glow="50 100 1 .5" data-bot='{"x":-0.6,"s":0.5,"o":0,"ry":0.4}'>
+  <div class="mem-pin"><h2 class="h slam"><span class="deep" data-t="Off the">Off the</span> <span class="deep" data-t="camera roll">camera roll</span></h2><div class="track" tabindex="0" aria-label="Photo strip"><figure class="pic mem" style="--ar:0.5624"><button class="zoom" data-full="assets/photos/arena-pit-repair.webp" data-cap="Pit stop" aria-label="Open photo: Pit stop"><img src="assets/photos/arena-pit-repair.webp" srcset="assets/photos/arena-pit-repair-s.webp 647w, assets/photos/arena-pit-repair.webp 956w" sizes="(max-width: 760px) 78vw, 40vw" width="956" height="1700" alt="Pit stop" loading=lazy decoding="async"></button><figcaption>Pit stop</figcaption></figure><figure class="pic mem" style="--ar:1.3344"><button class="zoom" data-full="assets/photos/robot-bench.webp" data-cap="Nearly done" aria-label="Open photo: Nearly done"><img src="assets/photos/robot-bench.webp" srcset="assets/photos/robot-bench-s.webp 860w, assets/photos/robot-bench.webp 1700w" sizes="(max-width: 760px) 78vw, 40vw" width="1700" height="1274" alt="Nearly done" loading=lazy decoding="async"></button><figcaption>Nearly done</figcaption></figure><figure class="pic mem" style="--ar:0.7500"><button class="zoom" data-full="assets/photos/drum-bare.webp" data-cap="Fresh off the machine" aria-label="Open photo: Fresh off the machine"><img src="assets/photos/drum-bare.webp" srcset="assets/photos/drum-bare-s.webp 860w, assets/photos/drum-bare.webp 960w" sizes="(max-width: 760px) 78vw, 40vw" width="960" height="1280" alt="Fresh off the machine" loading=lazy decoding="async"></button><figcaption>Fresh off the machine</figcaption></figure><figure class="pic mem" style="--ar:1.7782"><button class="zoom" data-full="assets/photos/trio-two-robots.webp" data-cap="Two robots, one trophy" aria-label="Open photo: Two robots, one trophy"><img src="assets/photos/trio-two-robots.webp" srcset="assets/photos/trio-two-robots-s.webp 860w, assets/photos/trio-two-robots.webp 1700w" sizes="(max-width: 760px) 78vw, 40vw" width="1700" height="956" alt="Two robots, one trophy" loading=lazy decoding="async"></button><figcaption>Two robots, one trophy</figcaption></figure><figure class="pic mem" style="--ar:1.3333"><button class="zoom" data-full="assets/photos/road-trip.webp" data-cap="Heading home" aria-label="Open photo: Heading home"><img src="assets/photos/road-trip.webp" srcset="assets/photos/road-trip-s.webp 860w, assets/photos/road-trip.webp 1700w" sizes="(max-width: 760px) 78vw, 40vw" width="1700" height="1275" alt="Heading home" loading=lazy decoding="async"></button><figcaption>Heading home</figcaption></figure><figure class="pic mem" style="--ar:0.5624"><button class="zoom" data-full="assets/photos/first-drive.webp" data-cap="No shell yet" aria-label="Open photo: No shell yet"><img src="assets/photos/first-drive.webp" srcset="assets/photos/first-drive-s.webp 647w, assets/photos/first-drive.webp 956w" sizes="(max-width: 760px) 78vw, 40vw" width="956" height="1700" alt="No shell yet" loading=lazy decoding="async"></button><figcaption>No shell yet</figcaption></figure><figure class="pic mem" style="--ar:2.7027"><button class="zoom" data-full="assets/photos/open-panel.webp" data-cap="A window into the drum" aria-label="Open photo: A window into the drum"><img src="assets/photos/open-panel.webp" srcset="assets/photos/open-panel-s.webp 860w, assets/photos/open-panel.webp 1600w" sizes="(max-width: 760px) 78vw, 40vw" width="1600" height="592" alt="A window into the drum" loading=lazy decoding="async"></button><figcaption>A window into the drum</figcaption></figure><figure class="pic mem" style="--ar:0.5624"><button class="zoom" data-full="assets/photos/controller-briefing.webp" data-cap="Last checks" aria-label="Open photo: Last checks"><img src="assets/photos/controller-briefing.webp" srcset="assets/photos/controller-briefing-s.webp 647w, assets/photos/controller-briefing.webp 956w" sizes="(max-width: 760px) 78vw, 40vw" width="956" height="1700" alt="Last checks" loading=lazy decoding="async"></button><figcaption>Last checks</figcaption></figure><figure class="pic mem" style="--ar:1.7782"><button class="zoom" data-full="assets/photos/runner-up-cheques.webp" data-cap="Flag up" aria-label="Open photo: Flag up"><img src="assets/photos/runner-up-cheques.webp" srcset="assets/photos/runner-up-cheques-s.webp 860w, assets/photos/runner-up-cheques.webp 1700w" sizes="(max-width: 760px) 78vw, 40vw" width="1700" height="956" alt="Flag up" loading=lazy decoding="async"></button><figcaption>Flag up</figcaption></figure></div></div>
+</section>
+
+<!-- ═══ FIND US ═══ -->
+<section id="find" data-glow="12 30 .7 .45" data-bot='{"x":0.6,"s":0.5,"o":0,"ry":0.4}'>
+  <div class="find-l">
+    <h2 class="h slam"><span class="deep" data-t="Where the">Where the</span> <span class="deep" data-t="noise is">noise is</span></h2>
+    <div class="loc-tabs" role="tablist" aria-label="Places">
+      <button role="tab" aria-selected="true" data-q="Al Hussein Technical University, Amman, Jordan" data-name="HTU Hackerspace" data-note="Al Hussein Technical University, Amman. DeathRoll was designed, built and tested here.">Our garage</button>
+      <button role="tab" aria-selected="false" data-q="Applied Science Private University, Amman, Jordan" data-name="RoboFight 2026" data-note="Applied Science Private University, Amman. We took second place here.">Last fight</button>
+      <button role="tab" aria-selected="false" data-q="King Fahd University of Petroleum and Minerals, Dhahran, Saudi Arabia" data-name="RoboNexus 2027" data-note="KFUPM, Dhahran, Saudi Arabia. 20 to 22 March 2027.">Next fight</button>
     </div>
-    <div class="map" data-reveal>
-      <iframe id="map" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Al%20Hussein%20Technical%20University%2C%20Amman%2C%20Jordan&z=15&output=embed"></iframe>
-      <div id="mapSoon" hidden><span>Zayed bin Hamdan University</span><b>March &middot; stay tuned</b></div>
-      <div class="map-frame"></div>
-      <div id="mapAlt" hidden><p>The live map opens in Google Maps.</p><a class="btn btn-red small" id="mapLink" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Hussein+Technical+University+Amman" target="_blank" rel="noopener">Open in Google Maps</a></div>
-    </div>
+    <h3 id="locName">HTU Hackerspace</h3>
+    <p id="locNote">Al Hussein Technical University, Amman. DeathRoll was designed, built and tested here.</p>
+    <a class="btn line" id="mapLink" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Hussein+Technical+University+Amman" target="_blank" rel="noopener">Open in Google Maps</a>
   </div>
+  <div class="map"><iframe id="map" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Al%20Hussein%20Technical%20University%2C%20Amman%2C%20Jordan&z=15&output=embed"></iframe></div>
 </section>
 </main>
 
-<!-- ═══════════ FOOTER ═══════════ -->
-<footer class="foot" data-bot='{"x":0,"y":0.3,"s":0.85,"rx":0.3,"ry":-0.4,"auto":0.25,"spin":0.15}'>
-  <div class="hazard"></div>
-  <div class="foot-big" aria-hidden="true">DEATHROLL</div>
-  <div class="foot-grid">
-    <div>
-      <p class="brand big"><span class="brand-mark"></span>DEATHROLL</p>
-      <p class="muted">The drum spinner of HTU Hackerspace.<br>Al Hussein Technical University, Amman, Jordan.</p>
-      <p class="pill"><span class="dot"></span>Next fight: Zayed bin Hamdan University &middot; March</p>
-    </div>
-    <nav aria-label="Footer">
-      <h4>Explore</h4>
-      <a href="#who">Who we are</a><a href="#anatomy">Anatomy</a><a href="#team">Team</a><a href="#story">Our story</a><a href="#wins">Achievements</a><a href="#memories">Memories</a>
-    </nav>
-    <div>
-      <h4>Follow the fight</h4>
-      <a class="ig" href="https://instagram.com/hs_deathroll" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>@hs_deathroll</a>
-      <a class="ig" href="https://instagram.com/hs_shreddiator" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>@hs_shreddiator</a>
-    </div>
-    <div>
-      <h4>Team</h4>
-      <p class="muted">Supervisor: Abedalrahman Ameen Yousef</p>
-      <p class="muted">RoboFight 2026 &middot; 3 April &middot; 2nd place</p>
-      <a id="toTop" class="btn btn-red small" href="#hero">Spin back up &uarr;</a>
-    </div>
+<footer class="foot" data-glow="50 60 1.1 .9" data-bot='{"x":0,"y":-0.12,"s":0.92,"rx":0.3,"ry":-0.4,"auto":0.25,"spin":0.2}' data-bot-m='{"y":-0.04,"s":0.8}'>
+  <p class="foot-big" aria-hidden="true"><span class="deep rd" data-t="DEATH">DEATH</span><span class="deep" data-t="ROLL">ROLL</span></p>
+  <div class="foot-row">
+    <div class="foot-ig"><a href="https://instagram.com/hs_deathroll" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r=".6"/></svg>hs_deathroll</a><a href="https://instagram.com/hs_shreddiator" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r=".6"/></svg>hs_shreddiator</a></div>
+    <p>HTU Hackerspace, Al Hussein Technical University, Amman<br>Website by <a href="https://userleen00.github.io" target="_blank" rel="noopener">Leen Shannak</a></p>
+    <a id="toTop" href="#hero">Back to the top</a>
   </div>
-  <div class="foot-bottom"><span>&copy; 2026 HTU Hackerspace &middot; Team DeathRoll</span><span>Website &amp; film by Leen Shannak</span></div>
 </footer>
 
-<dialog id="lightbox"><figure><img alt=""><figcaption></figcaption></figure><button class="close" aria-label="Close">&times;</button></dialog>
-
+<dialog id="lightbox" aria-label="Photo"><figure><img alt=""><figcaption></figcaption></figure><button class="close" aria-label="Close photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>
