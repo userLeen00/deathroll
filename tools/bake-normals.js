@@ -1,7 +1,7 @@
 // One-off: computes the creased normals for every mesh once, packed as Int8 xyz, in mesh traversal order.
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
-new GLTFLoader().load('assets/models/deathroll.glb', g => {
+new GLTFLoader().load('model-source/deathroll.glb', g => {
   g.scene.updateMatrixWorld(true); const meshes = []; g.scene.traverse(o => o.isMesh && meshes.push(o));
   let total = 0; for (const o of meshes) total += o.geometry.attributes.position.count;
   const out = new Int8Array(total * 3); let off = 0;

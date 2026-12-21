@@ -21,24 +21,23 @@ function inside(p, poly) {
 }
 const path = poly => 'M' + poly.map(([lo, la]) => px(lo, la).map(v => v.toFixed(1)).join(' ')).join('L') + 'Z';
 
-// days from today (local date) to the first of March
-function daysToMarch() {
-  const t = new Date(), y = t.getMonth() >= 2 ? t.getFullYear() + 1 : t.getFullYear();
-  const a = new Date(t.getFullYear(), t.getMonth(), t.getDate()), b = new Date(y, 2, 1);
-  return {days: Math.round((b - a) / 864e5), year: y};
+// days from today (local date) to the first day of RoboNexus, 20 March 2027
+function daysToGo() {
+  const t = new Date();
+  return Math.round((new Date(2027, 2, 20) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
 }
 
 export function initMap() {
   const svg = document.getElementById('mena'); if (!svg) return;
   const box = svg.parentElement, tip = box.querySelector('.tip');
-  const {days, year} = daysToMarch();
+  const days = daysToGo();
   const STOPS = [
     {id: 'rf26', lon: 35.93, lat: 32.05, kind: 'done', label: 'RoboFight 2026', sub: '2nd place',
      title: 'RoboFight 2026', place: 'Applied Science Private University, Amman, Jordan', date: '3 April 2026',
-     result: '2nd place · runner-up', extra: '5,000 JD prize for DeathRoll', img: 'assets/photos/runner-up-cheques.jpg'},
-    {id: 'zbh', lon: 44.6, lat: 24.6, kind: 'next', label: 'Next stop', sub: 'March ' + year,
-     title: 'Zayed bin Hamdan University', place: 'Saudi Arabia', date: 'March ' + year,
-     result: 'Stay tuned', extra: days > 0 ? `About ${days} days to go` : 'Coming up', img: null},
+     result: '2nd place · runner-up', extra: '5,000 JD prize for DeathRoll', img: 'assets/photos/runner-up-cheques-s.webp'},
+    {id: 'rn27', lon: 50.14, lat: 26.31, kind: 'next', label: 'RoboNexus 2027', sub: 'Next fight',
+     title: 'RoboNexus World Championship', place: 'KFUPM, Dhahran, Saudi Arabia', date: '20 to 22 March 2027',
+     result: 'Stay tuned', extra: days > 0 ? `${days} days to go` : '', img: null},
   ];
 
   let dots = '';
@@ -60,7 +59,7 @@ export function initMap() {
     <g class="grid">${grid}</g>
     <g class="dots">${dots}</g>
     <path class="area" data-area="jo" d="${path(JORDAN)}"/><path class="area" data-area="sa" d="${path(SAUDI)}"/>
-    ${lab(36.3, 30.2, 'Jordan', 'country')}${lab(41.4, 21.4, 'Saudi Arabia', 'country')}
+    ${lab(36.3, 30.2, 'Jordan', 'country')}${lab(45.2, 22.6, 'Saudi Arabia', 'country')}
     ${lab(26.0, 34.4, 'Mediterranean', 'sea')}${lab(36.8, 19.6, 'Red Sea', 'sea')}
     <path id="routeBase" class="route-base" d="${route}"/><path class="route" d="${route}" pathLength="1"/>
     <g class="runner"><rect x="-13" y="-8" width="26" height="16" rx="3"/><path d="M-7 -8v16M-1 -8v16M5 -8v16"/>
@@ -69,10 +68,10 @@ export function initMap() {
     ${STOPS.map(s => { const [x, y] = px(s.lon, s.lat); return s.kind === 'done'
       ? `<g class="mk done" data-stop="${s.id}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${s.title}, ${s.result}">
            <circle class="hit" r="34"/><circle class="ring" r="22"/><path class="x" d="M-12 -12L12 12M12 -12L-12 12"/>
-           <text class="mk-t" x="-32" y="-6" text-anchor="end">${s.label}</text><text class="mk-s" x="-32" y="16" text-anchor="end">${s.sub}</text></g>`
+           <text class="mk-t" x="-32" y="-8" text-anchor="end">${s.label}</text><text class="mk-s" x="-32" y="24" text-anchor="end">${s.sub}</text></g>`
       : `<g class="mk next" data-stop="${s.id}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${s.title}, ${s.date}">
            <circle class="hit" r="34"/><circle class="pulse" r="14"/><circle class="pulse p2" r="14"/><circle class="ring" r="16"/><circle class="core" r="6"/>
-           <text class="mk-t" x="28" y="-6">${s.label}</text><text class="mk-s" x="28" y="16">${s.sub}</text></g>`; }).join('')}
+           <text class="mk-t" x="28" y="-8">${s.label}</text><text class="mk-s" x="28" y="24">${s.sub}</text></g>`; }).join('')}
   `;
 
   const byId = Object.fromEntries(STOPS.map(s => [s.id, s]));
@@ -80,13 +79,13 @@ export function initMap() {
   const show = id => {
     const s = byId[id]; if (!s) return;
     const [x, y] = px(s.lon, s.lat);
-    tip.innerHTML = `${s.img ? `<img src="${s.img}" alt="">` : '<div class="tip-hz"></div>'}
-      <p class="tip-k">${s.kind === 'done' ? 'Fought here' : 'Next fight'}</p><h4></h4><p class="tip-p"></p>
+    tip.innerHTML = `${s.img ? `<img src="${s.img}" alt="">` : ''}
+      <h4></h4><p class="tip-p"></p>
       <ul><li><span>Date</span><b></b></li><li><span>Result</span><b></b></li></ul><p class="tip-x"></p>`;
     tip.querySelector('h4').textContent = s.title; tip.querySelector('.tip-p').textContent = s.place;
     const b = tip.querySelectorAll('b'); b[0].textContent = s.date; b[1].textContent = s.result;
     tip.querySelector('.tip-x').textContent = s.extra;
-    tip.className = 'tip on ' + s.kind + (y / H < 0.42 ? ' below' : '');
+    tip.className = 'tip on ' + s.kind + (y / H < 0.6 ? ' below' : '');
     tip.style.left = (x / W * 100) + '%'; tip.style.top = (y / H * 100) + '%';
     svg.querySelectorAll('.mk').forEach(m => m.classList.toggle('hot', m.dataset.stop === id));
     legs.forEach(l => l.classList.toggle('hot', l.dataset.stop === id));
@@ -101,7 +100,7 @@ export function initMap() {
     m.addEventListener('pointerenter', () => show(m.dataset.stop));
     m.addEventListener('pointerleave', hide);
     m.addEventListener('focus', () => show(m.dataset.stop)); m.addEventListener('blur', hide);
-    m.addEventListener('click', () => { show(m.dataset.stop); m.dataset.stop === 'rf26' ? Sound.play('crowd') : Sound.rev(1.2); });
+    m.addEventListener('click', () => { show(m.dataset.stop); m.dataset.stop === 'rf26' ? Sound.play('crowd') : Sound.strike(); });
   });
   svg.querySelectorAll('.area').forEach(a => {
     a.addEventListener('pointerenter', () => a.classList.add('hover'));
@@ -113,5 +112,5 @@ export function initMap() {
     l.addEventListener('click', () => show(l.dataset.stop));
   });
   const cd = document.getElementById('daysToGo'); if (cd && days > 0) cd.textContent = days;
-  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { box.classList.add('drawn'); Sound.whoosh(1, 0.18); o.disconnect(); } }), {threshold: 0.35}).observe(box);
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { box.classList.add('drawn'); Sound.whoosh(); o.disconnect(); } }), {threshold: 0.35}).observe(box);
 }

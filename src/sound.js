@@ -1,130 +1,91 @@
-// Every sound on the site is made live with WebAudio: no audio files to load.
-let ctx = null, out = null, noise = null, on = false;
-let whine = null, amb = null;
+// Real recordings only: the robot from the team's phone videos, CC0 effects, and the music.
+// Packed by tools/make-sounds.py into two files; sfx.json says where each sound sits inside sfx.m4a.
+import AT from './sfx.json';
 
-function noiseBuffer() {
-  const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  return b;
-}
+let ctx = null, out = null, fx = null, music = null, tone = null, on = false, sfx = null, theme = null, drum = null, playing = null, duck = 1, mood = 'calm', ready = null;
+const DROP = 4.62, BAR20 = 50.526;            // where the beat lands inside theme.m4a, and 20 bars at 95 bpm
+const MOOD = {calm: [0.26, 1000], fight: [0.42, 6500], count: [0.8, 18000]};
+const files = ['sfx', 'theme'].map(n => fetch(`assets/audio/${n}.m4a`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).catch(() => null));
 const now = () => ctx.currentTime;
-function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
-function src(type = 'noise') { const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true; return s; }
-function osc(type, f) { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; return o; }
-function chain(...n) { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[n.length - 1]; }
-function filt(type, f, q = 1) { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; }
-function gain(v = 0) { const g = ctx.createGain(); g.gain.value = v; return g; }
-const ok = () => ctx && on;
+const gain = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
+const last = {};
+
+function shot(name, vol = 1, {rate = 1, pan = 0, at = 0, every = 0} = {}) {
+  if (!on || !sfx || ctx.state !== 'running') return;
+  if (every && performance.now() - (last[name] || -1e9) < every) return; last[name] = performance.now();
+  const s = ctx.createBufferSource(), g = gain(vol), p = ctx.createStereoPanner(); s.buffer = sfx; s.playbackRate.value = rate; p.pan.value = pan;
+  s.connect(g); g.connect(p); p.connect(fx); s.start(now() + at, AT[name][0], AT[name][1]);
+}
+// the spinning drum, turned into a loop without a seam
+function drumLoop() {
+  const [o, d] = AT.drum, sr = sfx.sampleRate, x = Math.floor(0.35 * sr), n = Math.floor(d * sr) - x, b = ctx.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) {
+    const src = sfx.getChannelData(Math.min(c, sfx.numberOfChannels - 1)), a = Math.floor(o * sr), t = b.getChannelData(c);
+    for (let i = 0; i < n; i++) t[i] = i < x ? src[a + i] * (i / x) + src[a + n + i] * (1 - i / x) : src[a + i];
+  }
+  const s = ctx.createBufferSource(), g = gain(0); s.buffer = b; s.loop = true; s.connect(g); g.connect(fx); s.start(); return {s, g};
+}
+function level() { const [v, f] = MOOD[mood]; if (!ctx) return; music.gain.setTargetAtTime(v * duck, now(), duck < 1 ? 0.12 : 0.9); tone.frequency.setTargetAtTime(f, now(), 0.7); }
+function startTheme(offset) {
+  if (!theme) return; try { playing?.stop(); } catch {}
+  playing = ctx.createBufferSource(); playing.buffer = theme; playing.loop = true; playing.loopStart = DROP; playing.loopEnd = Math.min(DROP + BAR20, theme.duration); playing.connect(tone); playing.start(now(), offset);
+}
 
 export const Sound = {
   get on() { return on; },
-  init(withSound) {
-    if (!ctx) {
+  // resolves when everything is decoded (or straight away when the visitor wants silence)
+  init(want) {
+    if (!ctx && want) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      noise = noiseBuffer();
-      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
-      out = gain(0); out.connect(comp); comp.connect(ctx.destination);
-      startAmbient(); startWhine();
+      const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.attack.value = 0.002; lim.release.value = 0.22;
+      out = gain(0); fx = gain(0.95); music = gain(0); tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 850;
+      tone.connect(music); music.connect(out); fx.connect(out); out.connect(lim); 
+      // the limiter adds its own make-up gain, so bring it back down; the last curve rounds off any peak that still gets through
+      const trim = gain(0.6), soft = ctx.createWaveShaper(); soft.curve = Float32Array.from({length: 2049}, (_, i) => { const x = i / 1024 - 1, a = Math.abs(x); return Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.32 * Math.tanh((a - 0.6) / 0.32)); });
+      lim.connect(trim); trim.connect(soft); soft.connect(ctx.destination);
+      ready = Promise.all(files.map(f => f.then(b => b && new Promise(r => ctx.decodeAudioData(b, r, () => r(null)))))).then(([a, b]) => { sfx = a; theme = b; if (sfx) drum = drumLoop(); });
     }
-    this.set(withSound);
+    this.set(want); return want ? ready : Promise.resolve();
   },
   set(v) {
     on = !!v; if (!ctx) return;
     if (on && ctx.state !== 'running') ctx.resume();
-    out.gain.setTargetAtTime(on ? 0.9 : 0, now(), 0.08);
+    out.gain.setTargetAtTime(on ? 1 : 0, now(), 0.06);
   },
-  // drum whine follows how fast the drum spins (0..1)
-  spin(v) {
-    if (!whine) return;
-    const t = now();
-    whine.o1.frequency.setTargetAtTime(70 + v * 820, t, 0.08);
-    whine.o2.frequency.setTargetAtTime(141 + v * 1650, t, 0.08);
-    whine.g.gain.setTargetAtTime(v * 0.05, t, 0.1);
-  },
-  tick() {
-    if (!ok()) return; const t = now();
-    const o = osc('sine', 2900), g = gain(); env(g, t, 0.002, 0.08, 0.05); chain(o, g, out); o.start(t); o.stop(t + 0.08);
-    const n = src(), b = filt('bandpass', 7000, 3), g2 = gain(); env(g2, t, 0.001, 0.05, 0.025); chain(n, b, g2, out); n.start(t); n.stop(t + 0.05);
-  },
-  beep(f = 880, d = 0.12) {
-    if (!ok()) return; const t = now();
-    const o = osc('square', f), lp = filt('lowpass', 3000), g = gain(); env(g, t, 0.005, 0.12, d); chain(o, lp, g, out); o.start(t); o.stop(t + d + 0.05);
-  },
-  whoosh(dur = 0.7, level = 0.22) {
-    if (!ok()) return; const t = now();
-    const n = src(), b = filt('bandpass', 300, 1.4), g = gain();
-    n.playbackRate.value = 0.8 + Math.random() * 0.4;
-    b.frequency.setValueAtTime(250, t); b.frequency.exponentialRampToValueAtTime(2600, t + dur * 0.55); b.frequency.exponentialRampToValueAtTime(500, t + dur);
-    env(g, t, dur * 0.5, level, dur * 0.5); chain(n, b, g, out); n.start(t); n.stop(t + dur + 0.05);
-  },
-  hit(level = 0.9) {
-    if (!ok()) return; const t = now();
-    const o = osc('sine', 140), g = gain(); o.frequency.exponentialRampToValueAtTime(38, t + 0.45); env(g, t, 0.004, level, 0.55); chain(o, g, out); o.start(t); o.stop(t + 0.7);
-    const n = src(), lp = filt('lowpass', 1800), g2 = gain(); env(g2, t, 0.002, level * 0.5, 0.18); chain(n, lp, g2, out); n.start(t); n.stop(t + 0.25);
-    this.clang(level * 0.35);
-  },
-  clang(level = 0.3) {
-    if (!ok()) return; const t = now();
-    for (const [f, d] of [[523, 1.1], [1187, 0.8], [1873, 0.6], [2711, 0.45], [3517, 0.3]]) {
-      const o = osc('sine', f * (0.98 + Math.random() * 0.04)), g = gain(); env(g, t, 0.002, level / 3, d); chain(o, g, out); o.start(t); o.stop(t + d + 0.05);
+  music(kind) { if (ctx && on && theme && !playing) startTheme(DROP); mood = kind; level(); },
+  duck(v) { duck = v ? 0.12 : 1; level(); },
+  // the whole countdown, timed to the music: 3, 2, 1 every two beats, FIGHT on the drop
+  countdown(beat, fight) {
+    if (!on || !ctx) return; mood = 'count'; music.gain.cancelScheduledValues(now()); music.gain.setValueAtTime(0.8, now()); tone.frequency.setValueAtTime(18000, now()); startTheme(DROP - fight);
+    for (let i = 0; i < 3; i++) {
+      const t = i * beat; shot('lamp', 0.9, {at: t}); shot('slam', 0.75 + i * 0.1, {at: t, rate: 0.82 + i * 0.05}); shot('boom', 0.8, {at: t});
+      shot('heart', 0.8, {at: t + beat * 0.5});
     }
+    shot('drum', 0.5, {at: beat, rate: 0.62}); shot('drum', 0.75, {at: beat * 2, rate: 0.9}); shot('scrape', 0.6, {at: beat * 2.2});
+    shot('strike', 1, {at: fight}); shot('seismic', 1, {at: fight}); shot('leap', 0.95, {at: fight}); shot('boom', 1, {at: fight});
+    shot('arena', 0.5, {at: fight + 0.15});
   },
-  hiss(dur = 0.6) {
-    if (!ok()) return; const t = now();
-    const n = src(), hp = filt('highpass', 2500), g = gain(); env(g, t, 0.03, 0.12, dur); chain(n, hp, g, out); n.start(t); n.stop(t + dur + 0.1);
-  },
-  open() { this.hiss(0.5); setTimeout(() => this.clang(0.25), 380); },
-  crowd(dur = 3) {
-    if (!ok()) return; const t = now();
-    for (const f of [700, 1300, 2200]) {
-      const n = src(), b = filt('bandpass', f, 0.8), g = gain(); n.playbackRate.value = 0.7 + Math.random() * 0.6;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      chain(n, b, g, out); n.start(t); n.stop(t + dur + 0.1);
-    }
-  },
-  rev(dur = 1.6) {
-    if (!ok()) return; const t = now();
-    const o = osc('sawtooth', 60), o2 = osc('sine', 120), lp = filt('lowpass', 900, 2), g = gain();
-    o.frequency.exponentialRampToValueAtTime(520, t + dur * 0.7); o.frequency.exponentialRampToValueAtTime(380, t + dur);
-    o2.frequency.exponentialRampToValueAtTime(1040, t + dur * 0.7);
-    lp.frequency.exponentialRampToValueAtTime(4000, t + dur * 0.7);
-    env(g, t, 0.15, 0.13, dur); o.connect(lp); o2.connect(lp); chain(lp, g, out); o.start(t); o2.start(t); o.stop(t + dur + 0.2); o2.stop(t + dur + 0.2);
-  },
-  keys(n = 9) { if (!ok()) return; let d = 0; for (let i = 0; i < n; i++) { d += 70 + Math.random() * 110; setTimeout(() => this.tick(), d); } },
-  grind(dur = 1.4) {
-    if (!ok()) return; const t = now();
-    const o = osc('sawtooth', 1800), n = src(), b = filt('bandpass', 3200, 4), g = gain();
-    o.frequency.setValueAtTime(1500, t); o.frequency.linearRampToValueAtTime(2100, t + dur);
-    env(g, t, 0.08, 0.05, dur); o.connect(b); n.connect(b); chain(b, g, out); o.start(t); n.start(t); o.stop(t + dur + 0.1); n.stop(t + dur + 0.1);
-  },
-  zap() {
-    if (!ok()) return; const t = now();
-    const o = osc('square', 55), g = gain(); env(g, t, 0.005, 0.08, 0.35); chain(o, filt('lowpass', 1200), g, out); o.start(t); o.stop(t + 0.45);
-    for (let i = 0; i < 6; i++) setTimeout(() => { if (!ok()) return; const s = now(); const n = src(), h = filt('highpass', 3000), gg = gain(); env(gg, s, 0.001, 0.12, 0.03); chain(n, h, gg, out); n.start(s); n.stop(s + 0.05); }, i * 45 + Math.random() * 40);
-  },
-  engine(dur = 2) {
-    if (!ok()) return; const t = now();
-    const o = osc('sawtooth', 38), lfo = osc('sine', 22), lg = gain(0.5), g = gain(), am = gain(0.5);
-    lfo.connect(lg); lg.connect(am.gain); o.frequency.linearRampToValueAtTime(55, t + dur);
-    env(g, t, 0.2, 0.2, dur); chain(o, am, filt('lowpass', 400), g, out); o.start(t); lfo.start(t); o.stop(t + dur + 0.3); lfo.stop(t + dur + 0.3);
-  },
-  shutter() { if (!ok()) return; this.tick(); setTimeout(() => this.tick(), 90); this.hiss(0.08); },
+  spin(v) { if (!drum) return; const t = now(); drum.g.gain.setTargetAtTime(v < 0.04 ? 0 : v * 0.2, t, 0.12); drum.s.playbackRate.setTargetAtTime(0.5 + v * 0.62, t, 0.1); },
+  tick() { shot('click', 0.5, {every: 60}); },
+  whoosh() { shot(Math.random() < 0.5 ? 'whoosh' : 'whoosh2', 0.5, {rate: 0.8 + Math.random() * 0.3, every: 700}); },
+  swish() { shot('swish', 0.6, {rate: 0.85 + Math.random() * 0.3, every: 250}); },
+  land(i = 0) { shot('metal', 0.42, {rate: 0.7 + Math.random() * 0.12, pan: i % 2 ? -0.4 : 0.4, every: 200}); shot('swish', 0.4, {pan: i % 2 ? 0.4 : -0.4}); },
+  title() { shot('slam', 0.4, {rate: 0.7, every: 500}); },
+  hit() { shot('strike', 0.95, {every: 500}); shot('seismic', 0.9, {every: 500}); },
+  strike() { shot('strike', 0.9, {every: 500}); },
+  leap() { shot('leap', 0.8, {every: 900}); },
+  power() { shot('arc', 0.35, {rate: 0.9 + Math.random() * 0.2, every: 1200}); },
+  heart() { shot('heart', 0.9, {every: 700}); },
+  open() { shot('door', 0.75, {every: 500}); },
+  close() { shot('slam', 0.4, {rate: 1.05, every: 500}); },
+  shutter() { shot('shutter', 0.7, {every: 200}); },
   play(name) {
-    const m = { keys: () => this.keys(), grind: () => this.grind(), zap: () => this.zap(), rev: () => this.rev(), crowd: () => { this.crowd(3); this.hit(0.6); }, hit: () => this.hit(), engine: () => this.engine(), open: () => this.open(), shutter: () => this.shutter() };
-    (m[name] || m.hit)();
+    const seq = {
+      keys: () => { let t = 0; for (let i = 0; i < 16; i++) { t += 0.07 + Math.random() * 0.13; shot('key' + (1 + i % 5), 0.9, {at: t}); } },
+      grind: () => shot('lathe', 1), zap: () => { shot('arc', 1); shot('lamp', 0.8, {at: 0.1}); }, crowd: () => { shot('arena', 1); shot('cheer', 0.8, {at: 0.4}); },
+      trunk: () => shot('slam', 1), open: () => { this.open(); shot('slam', 0.8, {at: 1.9}); }, tick: () => { shot('click', 1.6); shot('click', 1.6, {at: 0.22}); }, strike: () => this.hit(),
+    };
+    (seq[name] || seq.strike)();
   },
 };
-
-function startAmbient() {
-  const g = gain(0.045), lp = filt('lowpass', 150, 0.7);
-  const a = osc('sawtooth', 55), b = osc('sawtooth', 55.35);
-  a.connect(lp); b.connect(lp); chain(lp, g, out); a.start(); b.start();
-  const n = src(), bp = filt('bandpass', 420, 0.6), g2 = gain(0.018), lfo = osc('sine', 0.07), lg = gain(0.01);
-  lfo.connect(lg); lg.connect(g2.gain); chain(n, bp, g2, out); n.start(); lfo.start();
-  amb = { g };
-}
-function startWhine() {
-  const o1 = osc('sawtooth', 70), o2 = osc('sine', 141), bp = filt('bandpass', 1200, 0.9), g = gain(0);
-  o1.connect(bp); o2.connect(bp); chain(bp, g, out); o1.start(); o2.start();
-  whine = { o1, o2, g };
-}
+document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
