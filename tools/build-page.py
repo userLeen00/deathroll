@@ -90,7 +90,7 @@ def fighter(slug, name, role, cls='', folder='people'):
 SUPER, YOUSEF, LEEN, MOHAMMAD = 'Abedalrahman Ameen Yousef', 'Yousef Khreim', 'Leen Shannak', 'Mohammad Ola'      # Ola: Leen wrote it in Arabic (علا), English spelling to confirm
 credits = (fighter('abedalrahman', SUPER, 'Supervisor', 'big')
            + fighter('yousef', YOUSEF, 'Mechanical', 'big')
-           + '<div class="duo">' + fighter('omar', 'Omar Musa', 'Mechanical') + fighter('mohammad', MOHAMMAD, 'Electrical') + '</div>'
+           + '<div class="duo">' + fighter('omar', 'Omar Musa', 'Mechanical', 'bust') + fighter('mohammad', MOHAMMAD, 'Electrical') + '</div>'
            + '<div class="duo">' + fighter('lina', 'Lina', 'Public relations') + fighter('leen', LEEN, 'Marketing and video editing') + '</div>')
 
 # ───────────── support team ───────────── hooded figures stand in until there are real cut-outs: put them in assets/team/ under the same names
@@ -104,7 +104,7 @@ MATES = [('leen', LEEN, 'Marketing and video editing', (350, 20, 370), (20, 20, 
          ('abedalrahman', SUPER, 'Supervisor', (910, 0, 360), (580, 0, 360), (18, 66), 1),
          ('lina', 'Lina', 'Public relations', (1146, 0, 404), (816, 0, 404), (30, 60), 3),
          ('mohammad', MOHAMMAD, 'Electrical', (0, 62, 390), (60, 490, 440), (5, 72), 4),
-         ('omar', 'Omar Musa', 'Mechanical', (1492, 62, 528), (380, 490, 600), (8, 60), 4)]
+         ('omar', 'Omar Musa', 'Mechanical', (1600, 146, 312), (660, 486, 430), (8, 84), 4)]
 LW, LH, PW, PH2 = 2020, 520, 1240, 1000
 lineup = ''
 for slug, name, role, (x, y, w), (px, py, pw), (hl, hw), z in MATES:
@@ -244,6 +244,7 @@ PAGE = f'''<!DOCTYPE html>
 <!-- ═══ WHO: one statement that lights up word by word ═══ -->
 <section id="who" data-glow="50 96 1 .5" data-bot='{{"x":0.62,"y":-0.05,"s":0.8,"rx":0.2,"ry":0.9,"auto":0.1,"o":0.0}}'>
   <p class="say">We are six people from <u>Al Hussein Technical University</u> with one very <em>loud</em> robot. We designed it. We fabricated it. We programmed it. We controlled it. <u>We drove it.</u></p>
+  <div class="backed"><p>Supported by</p><ul class="logos">{logos}</ul><a href="#sponsors">Become a sponsor</a></div>
 </section>
 
 <!-- ═══ FILM: photos shown whole, never cropped ═══ -->
@@ -410,7 +411,7 @@ PAGE = f'''<!DOCTYPE html>
   {deep("Who has", "our back")}
   <ul class="logos">{logos}</ul>
   <div class="join">
-    <div><h3>Put your name on the drum</h3><p>We&rsquo;re students building for a world championship. Parts, machining, travel or funding: any of it gets us closer. Tell us who you are and we&rsquo;ll answer.</p></div>
+    <div><h3>Become a sponsor</h3><p class="drum-line">Put your name on the drum.</p><p>We&rsquo;re students building for a world championship. Parts, machining, travel or funding: any of it gets us closer. Tell us who you are and we&rsquo;ll answer.</p></div>
     <form id="sponsorForm" novalidate>
       <p class="f"><label for="sfN">Your name</label><input id="sfN" name="name" autocomplete="name" required aria-describedby="sfNE"><span class="er" id="sfNE" hidden>Write your name</span></p>
       <p class="f"><label for="sfC">Company</label><input id="sfC" name="company" autocomplete="organization" required aria-describedby="sfCE"><span class="er" id="sfCE" hidden>Write the company name</span></p>
