@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {Sound} from './sound.js';
 import {initMap} from './map.js';
+import {makeCup} from './cup.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -57,6 +58,7 @@ function tickSparks(dt, floor) {
   }
   spGeo.attributes.position.needsUpdate = spGeo.attributes.color.needsUpdate = true;
 }
+const rpm = $('#rpm'), rpmBar = $('#rpmBar'); let rpmNow = -1;
 let shake = 0, dim = 0;                        // camera shake, and seconds of failing light left
 const flood = $('#flood');
 function flicker(sec = 0.55) { if (reduced) return; dim = sec; flood.classList.remove('flick'); void flood.offsetWidth; flood.classList.add('flick'); Sound.power(); }
@@ -65,7 +67,7 @@ const replay = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.clas
 const mk = (c, m, r) => new THREE.MeshStandardMaterial({color: c, metalness: m, roughness: r, side: THREE.DoubleSide});
 const M = {
   alu: mk(0xd5d9de, 1, 0.3), aluDark: mk(0x8a9096, 0.95, 0.4), steel: mk(0x2e3237, 0.9, 0.42), zinc: mk(0xa9adb2, 0.9, 0.5),
-  rubber: mk(0x121212, 0, 0.88), brass: mk(0xb58a4a, 1, 0.38), copper: mk(0xb8663a, 1, 0.36), anod: mk(0x1f4fbf, 0.6, 0.45), red: mk(0xc8120a, 0.4, 0.4),
+  rubber: mk(0x121212, 0, 0.88), brass: mk(0xb58a4a, 1, 0.38), copper: mk(0xb8663a, 1, 0.36), anod: mk(0x1f4fbf, 0.6, 0.45), red: mk(0xc8120a, 0.4, 0.4), black: mk(0x1a1b1e, 0.96, 0.46), orange: mk(0xe0420c, 0, 0.5), pack: mk(0x3a3f48, 0.35, 0.42),
 };
 const uExp = {value: 0};
 const hook = (m, half) => {
@@ -81,19 +83,46 @@ const hook = (m, half) => {
 const rig = new THREE.Group(); scene.add(rig);           // moved by the scroll story
 const robot = new THREE.Group(); robot.rotation.z = Math.PI / 2;
 const centre = new THREE.Group(); centre.add(robot); rig.add(centre);
-const HINGE = new THREE.Vector3(0.118, 0, 0);
-const pivot = new THREE.Group(); pivot.position.copy(HINGE); robot.add(pivot);
-let lid = null, base = null, ready = false;
+// What turns: drum, teeth, both doors, the end rings and their screws. What stands still: wheels, support arms and the core.
+const drum = new THREE.Group(); robot.add(drum);
+const doors = [1, 2].map(n => { const g = new THREE.Group(); g.userData.s = -1; drum.add(g); return g; });
+const stage = new THREE.Group(), cup = makeCup(); stage.add(cup); stage.visible = false; scene.add(stage);      // the trophy stands on the same floor as the robot
+let ready = false;
+
+/* names of the parts, shown while the robot is taken apart: a dot on the part, a line, and the name in a row above or below */
+const partsEl = $('#parts'), PL = []; let partsOn = false, partRows = null;
+function partLabels(list) {
+  const few = ['Tyre', 'Battery holder', 'Gear'], svg = $('svg', partsEl);
+  for (const l of list) {
+    if (phone && few.includes(l.name)) continue;
+    const el = document.createElement('span'), path = document.createElementNS(svg.namespaceURI, 'path'), dot = document.createElementNS(svg.namespaceURI, 'circle');
+    el.textContent = l.name; dot.setAttribute('r', 3.5); svg.append(path, dot); partsEl.append(el);
+    PL.push({el, path, dot, top: ['Drum', 'Door', 'Teeth'].includes(l.name), p: l.min.map((v, i) => (v + l.max[i]) / 2), d: l.dir, v: new THREE.Vector3(), w: 0, x: 0, y: 0});
+  }
+}
+function placeParts(apart) {
+  const on = apart > 0.72; if (on !== partsOn) { partsOn = on; partsEl.classList.toggle('on', on); if (on) partRows = null; }
+  if (apart < 0.5) return;
+  const W = cw, H = ch; rig.updateMatrixWorld(true);
+  let hi = 1e9, lo = 0; for (const l of PL) { l.v.set(...l.p.map((v, i) => v + l.d[i] * uExp.value)); robot.localToWorld(l.v).project(cam); l.x = (l.v.x + 1) / 2 * W; l.y = (1 - l.v.y) / 2 * H; hi = Math.min(hi, l.y); lo = Math.max(lo, l.y); }
+  if (!partRows) { PL.forEach(l => { l.w = l.el.offsetWidth; }); const low = PL.filter(l => !l.top).sort((a, b) => a.x - b.x); partRows = [PL.filter(l => l.top).sort((a, b) => a.x - b.x), low.filter((_, i) => i % 2 === 0), low.filter((_, i) => i % 2)]; }
+  const gap = phone ? 6 : 12, right = phone ? W - 34 : W * 0.545, left = phone ? 10 : 22, unit = H * (phone ? 0.045 : 0.06);
+  partRows.forEach((row, r) => {
+    const y = r ? lo + unit * (r === 1 ? (phone ? 1.5 : 1.35) : (phone ? 2.35 : 2.15)) : hi - unit * (phone ? 1.6 : 2.1); let end = left; const xs = row.map(l => { const x = Math.max(end, l.x - l.w / 2); end = x + l.w + gap; return x; });
+    let max = right; for (let i = row.length - 1; i >= 0; i--) { xs[i] = Math.max(left, Math.min(xs[i], max - row[i].w)); max = xs[i] - gap; }
+    row.forEach((l, i) => { const cx = xs[i] + l.w / 2, ey = y + (r ? 0 : l.el.offsetHeight); l.el.style.transform = `translate(${xs[i].toFixed(1)}px,${y.toFixed(1)}px)`; l.path.setAttribute('d', `M${l.x.toFixed(1)} ${l.y.toFixed(1)}L${cx.toFixed(1)} ${ey.toFixed(1)}`); l.dot.setAttribute('cx', l.x.toFixed(1)); l.dot.setAttribute('cy', l.y.toFixed(1)); });
+  });
+}
 
 // One small file, made by tools/bake-lite.mjs: header, then points, normals, explode direction and faces per material.
 const loadBar = $('#loadbar i');
 (async () => {
   const r = await fetch(`assets/models/deathroll${phone ? '-phone' : ''}.bin`), rd = r.body.getReader(), chunks = []; let n = 0;
-  const guess = phone ? 3.9e6 : 6.25e6;
+  const guess = phone ? 5.1e6 : 9.3e6;
   for (;;) { const {done, value} = await rd.read(); if (done) break; chunks.push(value); n += value.length; loadBar.style.transform = `scaleX(${Math.min(0.97, n / guess)})`; }
   const u = new Uint8Array(n); let o = 0; for (const c of chunks) { u.set(c, o); o += c.length; }
   const hl = new DataView(u.buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + hl))), at = 4 + hl;
-  const {min, size} = head;
+  const {min, size, axis: [ax, az]} = head;
   for (const g of head.groups) {
     const q = new Uint16Array(u.buffer, at + g.pos, g.n * 3), p = new Float32Array(g.n * 3);
     for (let i = 0; i < p.length; i++) p[i] = min[i % 3] + q[i] / 65535 * size[i % 3];
@@ -102,17 +131,19 @@ const loadBar = $('#loadbar i');
     geo.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(u.buffer, at + g.nrm, g.n * 3), 3, true));
     geo.setAttribute('aDir', new THREE.BufferAttribute(new Int8Array(u.buffer, at + g.dir, g.n * 3), 3, true));
     geo.setIndex(new THREE.BufferAttribute(new Uint32Array(u.buffer, at + g.idx, g.i), 1));
-    const add = (parent, mat) => { const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; parent.add(m); return m; };
-    if (g.name === 'shell') { base = add(robot, hook(M.alu.clone(), -1)); lid = add(pivot, hook(M.alu.clone(), 1)); lid.position.copy(HINGE).multiplyScalar(-1); }
-    else add(robot, hook(M[g.name].clone(), 0));
+    const m = new THREE.Mesh(geo, hook(M[g.mat].clone(), 0)), door = {door1: 0, door2: 1}[g.part]; m.frustumCulled = false;
+    if (door === undefined) { (g.part === 'drum' ? drum : robot).add(m); if (g.part === 'drum') m.position.set(-ax, 0, -az); }
+    else { const h = doors[door], hx = 0.0836 * (door ? -1 : 1), hz = 0.0836 * (door ? -1 : 1);      // both doors hang on the edge that is on top when they face us
+      h.position.set(hx, 0, hz); m.position.set(-ax - hx, 0, -az - hz); h.add(m); }
   }
+  drum.position.set(ax, 0, az); partLabels(head.labels);
   robot.updateMatrix();
-  robot.position.copy(new THREE.Vector3(min[0] + size[0] / 2, min[1] + size[1] / 2, min[2] + size[2] / 2).applyMatrix4(robot.matrix).negate());
+  robot.position.copy(new THREE.Vector3(ax, min[1] + size[1] / 2, az).applyMatrix4(robot.matrix).negate());
   R.compile(scene, cam); loadBar.style.transform = 'none'; ready = true; window.__ready = true;
 })();
 
 /* ─────────────── scroll keyframes (data-bot on any element, data-bot-m changes them on phones) ─────────────── */
-const DEF = {x: 0, y: 0, s: 1, rx: 0.25, ry: -0.6, rz: 0, cover: 0, exp: 0, o: 1, auto: 0.12, spin: 0, hop: 0, roll: 0};
+const DEF = {x: 0, y: 0, s: 1, rx: 0.25, ry: -0.6, rz: 0, cover: 0, exp: 0, o: 1, auto: 0.12, spin: 0, hop: 0, roll: 0, cup: 0, lit: 0};
 let anchors = [], t0 = 0;
 function measure() {
   anchors = $$('[data-bot]').map(el => {
@@ -151,7 +182,7 @@ function drawPath() {
 }
 
 const S = {...DEF, o: 0}; let autoA = 0, spinA = 0, spinV = 0, lastY = scrollY, mx = 0, my = 0, pmx = 0, pmy = 0;
-let wasBig = false, counting = false, wasOpen = false, wasExp = false, realRev = 0;
+const openD = [false, false]; let heroOn = 0, wasBig = false, counting = false, wasExp = false, realRev = 0;
 if (!phone) addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, {passive: true});
 
 let cw = 0, ch = 0;
@@ -177,9 +208,9 @@ R.setAnimationLoop(() => {
   spinV += (want - spinV) * (want > spinV ? 1 - Math.pow(0.02, dt) : 1 - Math.pow(0.4, dt));
   spinA += spinV * dt * 26;
   if (S.cover > 0.01 || S.exp > 0.01) spinA += ((Math.round(spinA / (Math.PI * 2)) * Math.PI * 2) - spinA) * (1 - Math.pow(0.001, dt));
-  Sound.spin(realRev ? 0 : spinV);
+  Sound.spin(realRev ? 0 : spinV); if (rpm) { const r = spinV > 0.985 ? 5000 : Math.round(clamp(spinV) * 500) * 10; if (r !== rpmNow) { rpmNow = r; rpm.textContent = r.toLocaleString('en'); rpmBar.style.transform = `scaleX(${r / 5000})`; } }
 
-  const op = ready ? clamp(S.o * 1.02) : 0;
+  const op = ready ? clamp(S.o * 1.02) * heroOn : 0; if (partsOn && op < 0.5) placeParts(0);
   if (Math.abs(op - shown) > 0.004 || (op < 0.01) !== (shown < 0.01)) { canvas.style.opacity = op < 0.01 ? 0 : op; shown = op; }
   if (op < 0.01 && !spAlive && !counting) { if (shown > 0) canvas.style.opacity = 0; return; }
   const bot = op >= 0.01; rig.visible = bot; if (!bot) canvas.style.opacity = 1;
@@ -190,20 +221,22 @@ R.setAnimationLoop(() => {
   tickSparks(dt, -halfH * 0.97);
   shake *= reduced ? 0 : Math.pow(0.012, dt); cam.position.x = (Math.random() - 0.5) * shake; cam.position.y = 0.04 + (Math.random() - 0.5) * shake;
   dim = Math.max(0, dim - dt); const f = dim > 0.42 || (dim > 0.18 && dim < 0.32) ? 0.05 : 1, near = 1 - 0.72 * clamp((S.s - 1.2) / 1.8);   // two dips, and darker as it closes in
-  lights.forEach((l, i) => l.intensity = full[i] * f * (i === 1 || i === 2 ? 1 : near)); scene.environmentIntensity = 0.3 * near * (f < 1 ? 0.3 : 1);
+  lights.forEach((l, i) => l.intensity = full[i] * f * (i === 1 || i === 2 ? 1 - 0.95 * S.lit : near)); scene.environmentIntensity = (0.3 + 0.4 * S.lit) * near * (f < 1 ? 0.3 : 1);     // lit: workshop light, so the pockets in the metal can be seen
   if (bot && spinV > 0.62 && S.s > 0.35 && Math.random() < spinV * 0.5) { const e = (Math.random() - 0.5) * 0.5 * S.s; sparks(2, S.x * halfW + e, S.y * halfH - 0.15 * S.s, 1 + S.s * 0.5, Math.PI * (e < 0 ? 0.72 : 0.28), 0.9); }
   rig.position.set(S.x * halfW, S.y * halfH, 0);
   rig.scale.setScalar(S.s * (cam.aspect < 0.8 ? 0.78 : 1));
   rig.rotation.set(S.rx + pmy * 0.08, S.ry + autoA + pmx * 0.18, S.rz);
   centre.rotation.x = S.roll;
-  if (lid) {
-    pivot.rotation.y = clamp(S.cover) * Math.PI * 0.62; base.rotation.y = spinA; lid.rotation.y = S.cover < 0.01 ? spinA : 0;
-    uExp.value = S.exp * 0.22;
-  }
-  if (S.cover > 0.5 !== wasOpen) { wasOpen = S.cover > 0.5; if (wasOpen) Sound.open(); else Sound.close(); }
+  // first door, half a turn, second door; then everything comes apart
+  const c = clamp(S.cover), apart = clamp(S.exp), swing = [smooth(clamp(c / 0.38)), smooth(clamp((c - 0.66) / 0.34))];
+  drum.rotation.y = -spinA + Math.PI * smooth(clamp((c - 0.38) / 0.3)) * (1 - smooth(clamp(apart * 1.4)));
+  doors.forEach((d, i) => { d.rotation.y = d.userData.s * swing[i] * 1.85 * (1 - smooth(apart)); });
+  uExp.value = apart * 0.28;
+  stage.visible = S.cup > 0.01; if (stage.visible) { stage.position.copy(rig.position); stage.rotation.x = rig.rotation.x; stage.scale.copy(rig.scale); cup.scale.setScalar(0.6 + 0.4 * smooth(clamp(S.cup))); cup.rotation.y = 0.25 + Math.sin(t / 2600) * 0.45 + pmx * 0.2; cup.traverse(o => { if (o.material) o.material.opacity = clamp(S.cup * 1.4); }); }
+  swing.forEach((v, i) => { if (v > 0.12 !== openD[i]) { openD[i] = v > 0.12; if (openD[i]) Sound.open(); else if (!i) Sound.close(); } });
   if (S.exp > 0.5 !== wasExp) { wasExp = S.exp > 0.5; Sound.whoosh(); if (wasExp) { Sound.strike(); shake = 0.03; } }
   if (S.s > 2.1 !== wasBig) { wasBig = S.s > 2.1; if (wasBig) smash(); }
-  R.render(scene, cam);
+  R.render(scene, cam); placeParts(apart);
 });
 
 // the robot reaches the glass
@@ -317,9 +350,9 @@ const words = [];
 const loud = $('.say em'); loud.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" vector-effect="non-scaling-stroke" d="M58 5C26 1 3 10 4 26c1 15 24 21 50 20 26-1 43-10 42-24C95 8 66 2 34 7"/></svg>');
 
 /* ───────────────────────── page motion, one loop ───────────────────────── */
-const hero = $('#hero'), heroT = $$('.hero-t > span'), figs = $$('.fig'), spark = $('.spark'), heroBits = $$('.hero-l, .hero-r, .hero-cue');
-// where each part rests, as a share of half the screen
-const REST = phone ? [[-0.52, -0.5, -14], [0.5, -0.46, 10], [-0.46, 0.4, -6], [0.55, 0.42, 14]] : [[-0.62, -0.4, -14], [0.62, -0.4, 8], [-0.6, 0.42, -8], [0.62, 0.42, 14]];
+const hero = $('#hero'), heroT = $('.hero-t'), figs = $$('.fig'), spark = $('.spark'), heroBits = $$('.hero-l, .hero-r, .hero-cue'), lineup = $('.lineup');
+// where each loose part waits, as a share of half the screen, before they slam together into the robot
+const REST = phone ? [[-0.52, -0.1, -14], [0.5, -0.06, 10], [-0.46, 0.55, -6], [0.55, 0.52, 14]] : [[-0.62, -0.1, -14], [0.62, -0.1, 8], [-0.5, 0.52, -8], [0.5, 0.52, 14]], MEET = phone ? 0.62 : 0.4, SLAM = 2.75;
 const film = $('#film'), charge = $('#charge'), shots = $$('.shot'), ticks = $$('.ticks b'), amb = $$('.amb i'), behind = $$('.behind b');
 const say = $('.say'), strip = $('#memories'), track = $('.track'), nav = $('.nav');
 let slammed = false, curShot = -1, ambOn = 0, ny = scrollY, fx = 0, fy = 0;
@@ -332,25 +365,24 @@ function tickPage(t, dt) {
 
   const hr = hero.getBoundingClientRect();
   if (seen(hr)) {
-    const p = clamp(-hr.top / (hr.height - innerHeight)), W = innerWidth / 2, H = innerHeight / 2;
-    fx += (mx - fx) * (1 - Math.pow(0.02, dt)); fy += (my - fy) * (1 - Math.pow(0.02, dt));
-    const intro = t0 ? (t - t0) / 1000 : 0, pull = Math.pow(clamp((p - 0.06) / 0.52), 2.2);
-    figs.forEach((f, i) => {
-      const [rx, ry, rr] = REST[i];
-      const up = reduced ? 1 : clamp((intro - 0.15 - i * 0.13) / 0.7), out = reduced ? 1 : clamp((intro - 1.15 - i * 0.05) / 0.85);
-      const e1 = 1 - Math.pow(1 - up, 4), e2 = back(out), lx = (i - 1.5) * (phone ? 0.42 : 0.36);
-      const depth = 14 + i * 7, bob = reduced ? 0 : Math.sin(t / 1100 + i * 1.7) * 9;
-      let x = mix(lx, rx, e2) * W + fx * depth * (i % 2 ? -1 : 1), yy = mix(mix(1.7, 0, e1), ry, e2) * H + bob + fy * depth;
-      const s = mix(mix(0.62, 1, e2), 0.3, pull), rot = mix(0, rr, e2) + (reduced ? 0 : Math.sin(t / 1700 + i) * 3) + pull * (i % 2 ? 260 : -260);
-      x *= 1 - pull; yy *= 1 - pull;
-      f.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${yy.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${s.toFixed(3)})`;
-      f.style.opacity = t0 || reduced ? 1 - clamp((p - 0.56) / 0.04) : 0;
-    });
-    const fl = clamp(1 - Math.abs(p - 0.585) / 0.06); spark.style.opacity = fl; spark.style.transform = `scale(${0.2 + fl * 0.9})`;
-    if (p > 0.58 !== slammed) { slammed = p > 0.58; if (slammed && t0) { Sound.hit(); sparks(190, 0, 0, 2.8); shake = 0.07; replay($('.hero-pin'), 'jolt'); } }
-    const sp = smooth(clamp((p - 0.52) / 0.3)); heroT[0].style.transform = `translate3d(${-sp * (phone ? 1.5 : 9)}vw, ${-sp * 7}svh, 0)`; heroT[1].style.transform = `translate3d(${sp * (phone ? 1.5 : 9)}vw, ${sp * 7}svh, 0)`;
-    heroBits.forEach(b => b.style.opacity = 1 - clamp(p * 6));
-  }
+    const p = clamp(-hr.top / (hr.height - innerHeight)), W = innerWidth / 2, H = innerHeight / 2, intro = t0 ? (t - t0) / 1000 : 0;
+    if (!slammed && t0 && (reduced || intro > SLAM || p > 0.05)) { slammed = true; hero.classList.add('lit'); if (!reduced && p < 0.3) { Sound.hit(); sparks(190, 0, -MEET * 0.4, 2.8); shake = 0.07; replay($('.hero-pin'), 'jolt'); } }
+    heroOn = slammed ? 1 : 0;
+    if (intro < SLAM + 1 && !reduced) {
+      const pull = Math.pow(clamp((intro - SLAM + 0.75) / 0.75), 2.4);
+      figs.forEach((f, i) => {
+        const [rx, ry, rr] = REST[i], up = clamp((intro - 0.1 - i * 0.1) / 0.7), out = clamp((intro - 0.8 - i * 0.05) / 0.7), e1 = 1 - Math.pow(1 - up, 4), e2 = back(out);
+        const x = mix((i - 1.5) * (phone ? 0.42 : 0.36), rx, e2) * W * (1 - pull), y = mix(mix(1.7, 0.2, e1), ry, e2) * H * (1 - pull) + MEET * H * pull;
+        f.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(rr * e2 + pull * (i % 2 ? 260 : -260)).toFixed(2)}deg) scale(${mix(mix(0.62, 1, e2), 0.3, pull).toFixed(3)})`;
+        f.style.opacity = t0 && !slammed ? 1 : 0;
+      });
+      const fl = clamp(1 - Math.abs(intro - SLAM) / 0.22); spark.style.opacity = fl; spark.style.transform = `translateY(${MEET * 50}svh) scale(${0.2 + fl * 0.9})`;
+    }
+    const q = smooth(p); fx += (mx - fx) * (1 - Math.pow(0.02, dt)); fy += (my - fy) * (1 - Math.pow(0.02, dt));
+    heroT.style.transform = `translate3d(${(-fx * 10).toFixed(1)}px, ${(-q * 26).toFixed(2)}svh, 0)`;
+    lineup.style.transform = `translate3d(${(fx * 12).toFixed(1)}px, ${(q * 9).toFixed(2)}svh, 0) scale(${(1 - q * 0.08).toFixed(4)})`; lineup.style.opacity = slammed ? 1 - clamp((p - 0.5) / 0.4) : 0;
+    heroBits.forEach(b => b.style.opacity = slammed ? 1 - clamp(p * 6) : 0);
+  } else { heroOn = 1; if (t0) { slammed = true; hero.classList.add('lit'); } }
 
   const sr = say.getBoundingClientRect();
   if (seen(sr)) { const n = clamp((innerHeight * 0.86 - sr.top) / (sr.height + innerHeight * 0.3)) * words.length; words.forEach((w, i) => w.classList.toggle('lit', i < n)); loud.classList.toggle('lit', loud.firstChild.classList.contains('lit')); }
@@ -381,6 +413,27 @@ function tickPage(t, dt) {
 
   if (!phone) { const r = strip.getBoundingClientRect(); if (seen(r)) track.style.transform = `translate3d(${-clamp(-r.top / (r.height - innerHeight)) * (track.scrollWidth - innerWidth)}px, 0, 0)`; }
 }
+
+/* ───────────────────────── the team in the opening: point at a face, get the name ───────────────────────── */
+const mates = $$('.mate');
+const meet = m => { mates.forEach(x => x.classList.toggle('on', x === m)); lineup.classList.toggle('meet', !!m); };
+mates.forEach(m => { m.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') meet(m); }); m.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') meet(null); }); m.addEventListener('focus', () => { if (m.matches(':focus-visible')) meet(m); }); m.addEventListener('blur', () => meet(null)); m.addEventListener('click', () => { meet(m); Sound.power(); }); });
+addEventListener('keydown', e => { if (e.key === 'Escape') meet(null); });
+
+/* ───────────────────────── sponsor request: written here, sent by the visitor on Instagram ───────────────────────── */
+const sf = $('#sponsorForm'), sfNote = $('#sfNote');
+sf.addEventListener('submit', async e => {
+  e.preventDefault(); let bad = null;
+  $$('[required]', sf).forEach(f => { const ok = f.checkValidity(), er = $('#' + f.id + 'E'); f.setAttribute('aria-invalid', !ok); er.hidden = ok; if (!ok) bad ??= f; });
+  if (bad) return bad.focus();
+  const d = Object.fromEntries(new FormData(sf)), text = `Hello Team DeathRoll, we would like to sponsor you.\n\nName: ${d.name}\nCompany: ${d.company}\nContact: ${d.contact}\n${d.message ? '\n' + d.message : ''}`;
+  let copied = true; try { await navigator.clipboard.writeText(text); } catch { copied = false; }
+  const box = $('#sfText'); box.value = text; $('#sfDone').hidden = false; sfNote.textContent = copied ? 'Your message is copied. Open our Instagram chat and paste it.' : 'Copy the message below, then paste it in our Instagram chat.'; $('#sfGo').focus();
+});
+
+/* ───────────────────────── Leen's name writes itself in at the end ───────────────────────── */
+const sig = $('.footer-name');
+if (!reduced) { sig.classList.add('rise-wait'); new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { sig.classList.replace('rise-wait', 'rise-in'); o.disconnect(); } }, {rootMargin: '0px 0px -4% 0px'}).observe($('.sig-line')); }
 
 /* ───────────────────────── lightbox ───────────────────────── */
 const lb = $('#lightbox'), lbImg = $('#lightbox img'), lbCap = $('#lightbox figcaption');

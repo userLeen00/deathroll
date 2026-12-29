@@ -33,7 +33,7 @@ export function initMap() {
   const days = daysToGo();
   const STOPS = [
     {id: 'rf26', lon: 35.93, lat: 32.05, kind: 'done', label: 'RoboFight 2026', sub: '2nd place',
-     title: 'RoboFight 2026', place: 'Applied Science Private University, Amman, Jordan', date: '3 April 2026',
+     title: 'RoboFight 2026', place: 'Amman, Jordan', date: '3 April 2026',
      result: '2nd place · runner-up', extra: '5,000 JD prize for DeathRoll', img: 'assets/photos/runner-up-cheques-s.webp'},
     {id: 'rn27', lon: 50.14, lat: 26.31, kind: 'next', label: 'RoboNexus 2027', sub: 'Next fight',
      title: 'RoboNexus World Championship', place: 'KFUPM, Dhahran, Saudi Arabia', date: '20 to 22 March 2027',
