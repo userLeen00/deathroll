@@ -420,7 +420,7 @@ const meet = m => { mates.forEach(x => x.classList.toggle('on', x === m)); lineu
 mates.forEach(m => { m.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') meet(m); }); m.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') meet(null); }); m.addEventListener('focus', () => { if (m.matches(':focus-visible')) meet(m); }); m.addEventListener('blur', () => meet(null)); m.addEventListener('click', () => { meet(m); Sound.power(); }); });
 addEventListener('keydown', e => { if (e.key === 'Escape') meet(null); });
 
-/* ───────────────────────── sponsor request: written here, sent by the visitor on Instagram ───────────────────────── */
+/* ───────────────────────── sponsor request: written here, sent by the visitor from their own email ───────────────────────── */
 const sf = $('#sponsorForm'), sfNote = $('#sfNote');
 sf.addEventListener('submit', async e => {
   e.preventDefault(); let bad = null;
@@ -428,7 +428,8 @@ sf.addEventListener('submit', async e => {
   if (bad) return bad.focus();
   const d = Object.fromEntries(new FormData(sf)), text = `Hello Team DeathRoll, we would like to sponsor you.\n\nName: ${d.name}\nCompany: ${d.company}\nContact: ${d.contact}\n${d.message ? '\n' + d.message : ''}`;
   let copied = true; try { await navigator.clipboard.writeText(text); } catch { copied = false; }
-  const box = $('#sfText'); box.value = text; $('#sfDone').hidden = false; sfNote.textContent = copied ? 'Your message is copied. Open our Instagram chat and paste it.' : 'Copy the message below, then paste it in our Instagram chat.'; $('#sfGo').focus();
+  const box = $('#sfText'); box.value = text; $('#sfDone').hidden = false; sfNote.textContent = `Your email is ready. Press send in your email app. If it did not open, ${copied ? 'paste the message (it is copied)' : 'copy the message below'} into an email to ${sf.dataset.to}.`;
+  const go = $('#sfGo'); go.href = `mailto:${sf.dataset.to}?subject=${encodeURIComponent('Sponsoring Team DeathRoll: ' + d.company)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`; go.focus(); location.href = go.href;
 });
 
 /* ───────────────────────── Leen's name writes itself in at the end ───────────────────────── */

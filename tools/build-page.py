@@ -88,10 +88,10 @@ def fighter(slug, name, role, cls='', folder='people'):
     </article>'''
 
 SUPER, YOUSEF, LEEN, MOHAMMAD = 'Abedalrahman Ameen Yousef', 'Yousef Khreim', 'Leen Shannak', 'Mohammad Ola'      # Ola: Leen wrote it in Arabic (علا), English spelling to confirm
-credits = (fighter('abedalrahman', SUPER, 'Supervisor', 'big')
-           + fighter('yousef', YOUSEF, 'Mechanical', 'big')
-           + '<div class="duo">' + fighter('omar', 'Omar Musa', 'Mechanical', 'bust') + fighter('mohammad', MOHAMMAD, 'Electrical') + '</div>'
-           + '<div class="duo">' + fighter('lina', 'Lina', 'Public relations') + fighter('leen', LEEN, 'Marketing and video editing') + '</div>')
+credits = (fighter('abedalrahman', SUPER, 'Supervisor', 'big', 'team')
+           + fighter('yousef', YOUSEF, 'Mechanical', 'big', 'team')
+           + '<div class="duo">' + fighter('omar', 'Omar Musa', 'Mechanical', folder='team') + fighter('mohammad', MOHAMMAD, 'Electrical', folder='team') + '</div>'
+           + '<div class="duo">' + fighter('lina', 'Lina', 'Public relations', folder='team') + fighter('leen', LEEN, 'Marketing and video editing', folder='team') + '</div>')
 
 # ───────────── support team ───────────── hooded figures stand in until there are real cut-outs: put them in assets/team/ under the same names
 support = ('<div class="trio">' + fighter('hood-left', 'Osama Bdour', 'Support team', 'side', 'team')
@@ -154,6 +154,7 @@ MEM = [('arena-pit-repair', 'Pit stop'), ('robot-bench', 'Nearly done'),
        ('drum-bare', 'Fresh off the machine'), ('trio-two-robots', 'Two robots, one trophy'), ('road-trip', 'Heading home'), ('first-drive', 'No shell yet'), ('open-panel', 'A window into the drum'), ('controller-briefing', 'Last checks'), ('runner-up-cheques', 'Flag up')]
 memories = ''.join(P(n, c, c, 'mem', '(max-width: 760px) 78vw, 40vw') for n, c in MEM)
 
+EMAIL = 'leenshannak00@gmail.com'      # where sponsors write
 # ───────────── sponsors ───────────── file in assets/sponsors, name
 SPONSORS = [('htu', 'Al Hussein Technical University'), ('joddb', 'JODDB')]
 logos = ''
@@ -411,14 +412,14 @@ PAGE = f'''<!DOCTYPE html>
   {deep("Who has", "our back")}
   <ul class="logos">{logos}</ul>
   <div class="join">
-    <div><h3>Become a sponsor</h3><p class="drum-line">Put your name on the drum.</p><p>We&rsquo;re students building for a world championship. Parts, machining, travel or funding: any of it gets us closer. Tell us who you are and we&rsquo;ll answer.</p></div>
-    <form id="sponsorForm" novalidate>
+    <div><h3>Become a sponsor</h3><p class="drum-line">Put your name on the drum.</p><p>We&rsquo;re students building for a world championship. Parts, machining, travel or funding: any of it gets us closer. Tell us who you are and we&rsquo;ll answer.</p><p class="mail">Email us at<br><a href="mailto:{EMAIL}?subject=Sponsoring%20Team%20DeathRoll">{EMAIL}</a></p></div>
+    <form id="sponsorForm" data-to="{EMAIL}" novalidate>
       <p class="f"><label for="sfN">Your name</label><input id="sfN" name="name" autocomplete="name" required aria-describedby="sfNE"><span class="er" id="sfNE" hidden>Write your name</span></p>
       <p class="f"><label for="sfC">Company</label><input id="sfC" name="company" autocomplete="organization" required aria-describedby="sfCE"><span class="er" id="sfCE" hidden>Write the company name</span></p>
       <p class="f"><label for="sfR">Email or phone</label><input id="sfR" name="contact" required aria-describedby="sfRE"><span class="er" id="sfRE" hidden>Write how we can reach you</span></p>
       <p class="f"><label for="sfM">How would you like to help? (optional)</label><textarea id="sfM" name="message" rows="4"></textarea></p>
-      <button class="btn">Prepare my message</button>
-      <div id="sfDone" hidden><p id="sfNote" role="status"></p><textarea id="sfText" rows="7" readonly aria-label="Your message"></textarea><a class="btn" id="sfGo" href="https://ig.me/m/hs_deathroll" target="_blank" rel="noopener">Open our Instagram chat</a></div>
+      <button class="btn">Write the email</button>
+      <div id="sfDone" hidden><p id="sfNote" role="status"></p><textarea id="sfText" rows="7" readonly aria-label="Your message"></textarea><a class="btn" id="sfGo" href="mailto:{EMAIL}">Open my email app</a></div>
     </form>
   </div>
 </section>

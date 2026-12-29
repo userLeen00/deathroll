@@ -12,11 +12,11 @@ Everything written on the site is in `tools/build-page.py`. Do not edit `site/in
 bash build.sh
 ```
 
-**Team photos:** the six cut-outs are in `site/assets/people/`. The opening places each person with the `MATES` list in `tools/build-page.py`.
+**Team photos:** the six real cut-outs are in `site/assets/people/` (opening line-up). The big team section uses the hooded figures in `site/assets/team/`. The opening places each person with the `MATES` list in `tools/build-page.py`.
 The support team still uses hooded figures in `site/assets/team/`: `hood-center.webp` (Ezz), `hood-left.webp` (Osama), `hood-right.webp` (Maria).
 Replace them with a cut-out person on a transparent background and keep the file names.
 
-**Sponsors:** logos are in `site/assets/sponsors/`, names in the `SPONSORS` list. The form writes a message and opens Instagram; nothing is stored or sent by the site.
+**Sponsors:** logos are in `site/assets/sponsors/`, names in the `SPONSORS` list. The form writes an email to the `EMAIL` address in `tools/build-page.py` and opens the visitor's email app; nothing is stored or sent by the site.
 
 **Videos:** raw phone clips live in `02_Videos/Themes/_TEMPLATE/1_Raw/`. `bash tools/make-clips.sh` cuts, slows and
 colour-grades them into `site/assets/video/`, and saves the real drum sound. The raw files are never changed.
