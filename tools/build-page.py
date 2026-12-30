@@ -88,12 +88,10 @@ def fighter(slug, name, role, cls='', folder='people'):
     </article>'''
 
 SUPER, YOUSEF, LEEN, MOHAMMAD = 'Abedalrahman Ameen Yousef', 'Yousef Khreim', 'Leen Shannak', 'Mohammad Ola'      # Ola: Leen wrote it in Arabic (علا), English spelling to confirm
-credits = ('<div class="squad">' + fighter('leen', LEEN, 'Marketing and video editing', folder='team')      # left to right, the order Leen gave
-           + fighter('omar', 'Omar Musa', 'Mechanical', folder='team')
-           + fighter('yousef', YOUSEF, 'Mechanical', folder='team')
-           + fighter('abedalrahman', SUPER, 'Supervisor', folder='team')
-           + fighter('mohammad', MOHAMMAD, 'Electrical', folder='team')
-           + fighter('lina', 'Lina', 'Public relations', folder='team') + '</div>')
+credits = (fighter('abedalrahman', SUPER, 'Supervisor', 'big', 'team')
+           + fighter('yousef', YOUSEF, 'Mechanical', 'big', 'team')
+           + '<div class="duo">' + fighter('omar', 'Omar Musa', 'Mechanical', folder='team') + fighter('mohammad', MOHAMMAD, 'Electrical', folder='team') + '</div>'
+           + '<div class="duo">' + fighter('lina', 'Lina', 'Public relations', folder='team') + fighter('leen', LEEN, 'Marketing and video editing', folder='team') + '</div>')
 
 # ───────────── support team ───────────── hooded figures stand in until there are real cut-outs: put them in assets/team/ under the same names
 support = ('<div class="quad">' + fighter('hood-right', 'Maria Khawaldeh', 'Support team', 'side', 'team')
