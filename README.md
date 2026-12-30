@@ -13,7 +13,7 @@ bash build.sh
 ```
 
 **Team photos:** the six real cut-outs are in `site/assets/people/` (opening line-up). The big team section uses the hooded figures in `site/assets/team/`. The opening places each person with the `MATES` list in `tools/build-page.py`.
-The support team still uses hooded figures in `site/assets/team/`: `hood-center.webp` (Ezz), `hood-left.webp` (Osama), `hood-right.webp` (Maria).
+The support team still uses hooded figures in `site/assets/team/`: `hood-center.webp` (Ezz), `hood-left.webp` (Osama), `hood-right.webp` (Maria), `hood-aybak.webp` (Aybak).
 Replace them with a cut-out person on a transparent background and keep the file names.
 
 **Sponsors:** logos are in `site/assets/sponsors/`, names in the `SPONSORS` list. The form writes an email to the `EMAIL` address in `tools/build-page.py` and opens the visitor's email app; nothing is stored or sent by the site.

@@ -88,23 +88,26 @@ def fighter(slug, name, role, cls='', folder='people'):
     </article>'''
 
 SUPER, YOUSEF, LEEN, MOHAMMAD = 'Abedalrahman Ameen Yousef', 'Yousef Khreim', 'Leen Shannak', 'Mohammad Ola'      # Ola: Leen wrote it in Arabic (علا), English spelling to confirm
-credits = (fighter('abedalrahman', SUPER, 'Supervisor', 'big', 'team')
-           + fighter('yousef', YOUSEF, 'Mechanical', 'big', 'team')
-           + '<div class="duo">' + fighter('omar', 'Omar Musa', 'Mechanical', folder='team') + fighter('mohammad', MOHAMMAD, 'Electrical', folder='team') + '</div>'
-           + '<div class="duo">' + fighter('lina', 'Lina', 'Public relations', folder='team') + fighter('leen', LEEN, 'Marketing and video editing', folder='team') + '</div>')
+credits = ('<div class="squad">' + fighter('leen', LEEN, 'Marketing and video editing', folder='team')      # left to right, the order Leen gave
+           + fighter('omar', 'Omar Musa', 'Mechanical', folder='team')
+           + fighter('yousef', YOUSEF, 'Mechanical', folder='team')
+           + fighter('abedalrahman', SUPER, 'Supervisor', folder='team')
+           + fighter('mohammad', MOHAMMAD, 'Electrical', folder='team')
+           + fighter('lina', 'Lina', 'Public relations', folder='team') + '</div>')
 
 # ───────────── support team ───────────── hooded figures stand in until there are real cut-outs: put them in assets/team/ under the same names
-support = ('<div class="trio">' + fighter('hood-left', 'Osama Bdour', 'Support team', 'side', 'team')
+support = ('<div class="quad">' + fighter('hood-right', 'Maria Khawaldeh', 'Support team', 'side', 'team')
            + fighter('hood-center', 'Eng. Ezz Manasra', 'Runs the HTU Hackerspace', 'lead', 'team')
-           + fighter('hood-right', 'Maria Khawaldeh', 'Support team', 'side', 'team') + '</div>')
+           + fighter('hood-aybak', 'Aybak Al-Daamsa', 'Support team', 'lead', 'team')
+           + fighter('hood-left', 'Osama Bdour', 'Support team', 'side', 'team') + '</div>')
 
 # ───────────── the opening line-up ───────────── slug, name, role, then place in the picture: x, y, width (computer) and x, y, width (phone), hit area (left, width in %), layer
-MATES = [('leen', LEEN, 'Marketing and video editing', (350, 20, 370), (20, 20, 370), (16, 62), 2),
-         ('yousef', YOUSEF, 'Mechanical', (590, 0, 420), (260, 0, 420), (22, 50), 1),
-         ('abedalrahman', SUPER, 'Supervisor', (910, 0, 360), (580, 0, 360), (18, 66), 1),
-         ('lina', 'Lina', 'Public relations', (1146, 0, 404), (816, 0, 404), (30, 60), 3),
-         ('mohammad', MOHAMMAD, 'Electrical', (0, 62, 390), (60, 490, 440), (5, 72), 4),
-         ('omar', 'Omar Musa', 'Mechanical', (1600, 146, 312), (660, 486, 430), (8, 84), 4)]
+MATES = [('leen', LEEN, 'Marketing and video editing', (0, -20, 430), (10, 0, 430), (18, 64), 3),
+         ('omar', 'Omar Musa', 'Mechanical', (345, 44, 330), (440, 90, 350), (8, 84), 2),
+         ('yousef', YOUSEF, 'Mechanical', (540, -20, 480), (745, 0, 480), (22, 50), 1),
+         ('abedalrahman', SUPER, 'Supervisor', (889, -20, 410), (20, 450, 410), (18, 66), 4),
+         ('mohammad', MOHAMMAD, 'Electrical', (1200, 20, 445), (395, 480, 440), (5, 72), 5),
+         ('lina', 'Lina', 'Public relations', (1558, -20, 460), (790, 450, 450), (30, 60), 4)]
 LW, LH, PW, PH2 = 2020, 520, 1240, 1000
 lineup = ''
 for slug, name, role, (x, y, w), (px, py, pw), (hl, hw), z in MATES:
