@@ -90,22 +90,22 @@ def fighter(slug, name, role, cls='', folder='people'):
 SUPER, YOUSEF, LEEN, MOHAMMAD = 'Abedalrahman Ameen Yousef', 'Yousef Khreim', 'Leen Shannak', 'Mohammad Ola'      # Ola: Leen wrote it in Arabic (علا), English spelling to confirm
 credits = (fighter('abedalrahman', SUPER, 'Supervisor', 'big', 'team')
            + fighter('yousef', YOUSEF, 'Mechanical', 'big', 'team')
-           + '<div class="duo">' + fighter('omar', 'Omar Musa', 'Mechanical', folder='team') + fighter('mohammad', MOHAMMAD, 'Electrical', folder='team') + '</div>'
-           + '<div class="duo">' + fighter('lina', 'Lina', 'Public relations', folder='team') + fighter('leen', LEEN, 'Marketing and video editing', folder='team') + '</div>')
+           + '<div class="duo">' + fighter('omar-photo', 'Omar Musa', 'Mechanical', folder='team') + fighter('mohammad', MOHAMMAD, 'Electrical', folder='team') + '</div>'
+           + '<div class="duo">' + fighter('lina-photo', 'Lina', 'Public relations', folder='team') + fighter('leen-photo', LEEN, 'Marketing and video editing', folder='team') + '</div>')
 
 # ───────────── support team ───────────── hooded figures stand in until there are real cut-outs: put them in assets/team/ under the same names
 support = ('<div class="quad">' + fighter('hood-right', 'Maria Khawaldeh', 'Support team', 'side', 'team')
            + fighter('hood-center', 'Eng. Ezz Manasra', 'Runs the HTU Hackerspace', 'lead', 'team')
            + fighter('hood-aybak', 'Aybak Al-Daamsa', 'Support team', 'lead', 'team')
-           + fighter('hood-left', 'Osama Bdour', 'Support team', 'side', 'team') + '</div>')
+           + fighter('osama-photo', 'Osama Bdour', 'Support team', 'side', 'team') + '</div>')
 
 # ───────────── the opening line-up ───────────── slug, name, role, then place in the picture: x, y, width (computer) and x, y, width (phone), hit area (left, width in %), layer
-MATES = [('leen', LEEN, 'Marketing and video editing', (0, -20, 430), (10, 0, 430), (18, 64), 3),
-         ('omar', 'Omar Musa', 'Mechanical', (345, 44, 330), (440, 90, 350), (8, 84), 2),
+MATES = [('leen-2', LEEN, 'Marketing and video editing', (30, -6, 345), (30, 20, 350), (4, 90), 3),
+         ('omar-2', 'Omar Musa', 'Mechanical', (345, 40, 360), (430, 60, 380), (8, 84), 2),
          ('yousef', YOUSEF, 'Mechanical', (540, -20, 480), (745, 0, 480), (22, 50), 1),
          ('abedalrahman', SUPER, 'Supervisor', (889, -20, 410), (20, 450, 410), (18, 66), 4),
          ('mohammad', MOHAMMAD, 'Electrical', (1200, 20, 445), (395, 480, 440), (5, 72), 5),
-         ('lina', 'Lina', 'Public relations', (1558, -20, 460), (790, 450, 450), (30, 60), 4)]
+         ('lina-2', 'Lina', 'Public relations', (1600, 0, 370), (830, 470, 360), (8, 84), 4)]
 LW, LH, PW, PH2 = 2020, 520, 1240, 1000
 lineup = ''
 for slug, name, role, (x, y, w), (px, py, pw), (hl, hw), z in MATES:
